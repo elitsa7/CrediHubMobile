@@ -14,7 +14,14 @@ import { useLoans } from "../hooks/useLoans";
 import { useResponsive } from "../../../utils/responsive";
 
 export default function LoansScreen() {
-  const { loans, isLoading, error, refreshing, refreshLoans } = useLoans();
+  const {
+    activeLoans,
+    completedLoans,
+    isLoading,
+    error,
+    refreshing,
+    refreshLoans,
+  } = useLoans();
   const router = useRouter();
 
   const {
@@ -97,7 +104,7 @@ export default function LoansScreen() {
           <Text style={styles.error}>Не успяхме да заредим кредитите.</Text>
           <Text style={styles.message}>{error}</Text>
         </View>
-      ) : loans.length === 0 ? (
+      ) : activeLoans.length === 0 && completedLoans.length === 0 ? (
         <View style={styles.center}>
           <Ionicons name="wallet-outline" size={55} color="#64748B" />
           <Text style={styles.emptyTitle}>Все още нямаш кредити</Text>
@@ -107,11 +114,30 @@ export default function LoansScreen() {
         </View>
       ) : (
         <FlatList
-          data={loans}
+          data={activeLoans}
           renderItem={renderLoan}
           keyExtractor={(item) => item.id.toString()}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <Text style={styles.sectionTitle}>Активни кредити</Text>
+          }
+          ListEmptyComponent={
+            <Text style={styles.message}>Нямаш активни кредити.</Text>
+          }
+          ListFooterComponent={
+            completedLoans.length > 0 ? (
+              <View style={styles.completedSection}>
+                <Text style={styles.sectionTitle}>
+                  Приключени кредити ({completedLoans.length})
+                </Text>
+
+                {completedLoans.map((loan) => (
+                  <View key={loan.id}>{renderLoan({ item: loan })}</View>
+                ))}
+              </View>
+            ) : null
+          }
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -245,5 +271,14 @@ const createStyles = ({
     },
     list: {
       paddingBottom: 24,
+    },
+    sectionTitle: {
+      fontSize: moderateScale(17),
+      fontWeight: "800",
+      color: "#233D8B",
+      marginBottom: 10,
+    },
+    completedSection: {
+      marginTop: 5,
     },
   });

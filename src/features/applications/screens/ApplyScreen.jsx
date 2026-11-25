@@ -199,7 +199,12 @@ export default function ApplyScreen() {
         );
 
         const installmentsWithLoanId = installments.map((installment) => ({
-          ...installment,
+          installment_number: installment.installment_number,
+          due_date: installment.due_date,
+          principal_amount: installment.principal_amount,
+          interest_amount: installment.interest_amount,
+          paid_amount: installment.paid_amount,
+          status: installment.status,
           loan_id: newLoan.id,
         }));
 

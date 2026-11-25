@@ -8,11 +8,10 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useResponsive } from "../../../utils/responsive";
-import { useLoans } from "../../loans/hooks/useLoans";
 
-export default function FinanceSummary() {
-  const { loans, isLoading, error } = useLoans();
+export default function FinanceSummary({ loans = [], isLoading, error }) {
   const router = useRouter();
+
   const { isSmallPhone, isTablet, cardPadding, moderateScale, sectionGap } =
     useResponsive();
 
@@ -24,9 +23,11 @@ export default function FinanceSummary() {
     sectionGap,
   });
 
-  const activeLoans = loans.filter((loan) => loan.status === "active").length;
+  const activeLoansList = loans.filter((loan) => loan.status === "active");
 
-  const totalDebt = loans.reduce((sum, loan) => {
+  const activeLoans = activeLoansList.length;
+
+  const totalDebt = activeLoansList.reduce((sum, loan) => {
     const installments = loan.installments ?? [];
 
     const remaining = installments.reduce((loanSum, installment) => {
@@ -35,6 +36,7 @@ export default function FinanceSummary() {
 
       return loanSum + Math.max(0, total - paid);
     }, 0);
+
     return sum + remaining;
   }, 0);
 
@@ -55,6 +57,7 @@ export default function FinanceSummary() {
           </View>
 
           <Text style={styles.cardLabel}>Активни кредити</Text>
+
           {isLoading ? (
             <ActivityIndicator color="#233D8B" />
           ) : error ? (
@@ -73,6 +76,7 @@ export default function FinanceSummary() {
           </View>
 
           <Text style={styles.cardLabel}>Общо задължение</Text>
+
           {isLoading ? (
             <ActivityIndicator color="#233D8B" />
           ) : error ? (

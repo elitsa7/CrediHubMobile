@@ -8,6 +8,7 @@ import {
   Pressable,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useResponsive } from "../../../utils/responsive";
 import { useLoanDetails } from "../hooks/useLoanDetails";
@@ -33,6 +34,7 @@ const statusLabels = {
 };
 
 export default function LoanDetailsScreen({ loanId }) {
+  const router = useRouter();
   const { loan, isLoading, error } = useLoanDetails(loanId);
   const [showAllInstallments, setShowAllInstallments] = useState(false);
 
@@ -229,6 +231,30 @@ export default function LoanDetailsScreen({ loanId }) {
                     >
                       {statusLabels[item.status] || item.status}
                     </Text>
+
+                    {item.status !== "paid" &&
+                      Number(item.total_amount) >
+                        Number(item.paid_amount || 0) && (
+                        <Pressable
+                          style={styles.payButton}
+                          onPress={() =>
+                            router.push({
+                              pathname: "/payments/[installmentId]",
+                              params: {
+                                installmentId: item.id,
+                                amount: String(
+                                  Number(item.total_amount) -
+                                    Number(item.paid_amount || 0),
+                                ),
+                              },
+                            })
+                          }
+                        >
+                          <Text style={styles.payButtonText}>
+                            Плати вноската
+                          </Text>
+                        </Pressable>
+                      )}
                   </View>
                 </View>
               ))}
@@ -484,5 +510,17 @@ const createStyles = ({
       fontSize: moderateScale(14),
       color: "#DC2626",
       textAlign: "center",
+    },
+    payButton: {
+      backgroundColor: "#233D8B",
+      paddingHorizontal: 12,
+      paddingVertical: 9,
+      borderRadius: 9,
+      marginTop: 5,
+    },
+    payButtonText: {
+      color: "#FFFFFF",
+      fontSize: moderateScale(11),
+      fontWeight: "700",
     },
   });

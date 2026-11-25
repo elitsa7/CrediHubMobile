@@ -33,13 +33,14 @@ export function useLoans() {
           .from("loans")
           .select(
             `
-        *,
-        installments (
-          total_amount,
-          paid_amount,
-          status
-        )
-      `,
+      *,installments (
+      id,
+      installment_number,
+      total_amount,
+      paid_amount,
+      status,
+      due_date
+      )`,
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false });
@@ -71,8 +72,15 @@ export function useLoans() {
   const refreshLoans = useCallback(() => {
     fetchLoans(true);
   }, [fetchLoans]);
+
+  const activeLoans = loans.filter((loan) => loan.status === "active");
+
+  const completedLoans = loans.filter((loan) => loan.status === "completed");
+
   return {
     loans,
+    activeLoans,
+    completedLoans,
     isLoading,
     error,
     refreshing,
