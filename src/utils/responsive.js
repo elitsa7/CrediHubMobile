@@ -1,5 +1,5 @@
 import { useWindowDimensions } from "react-native";
-
+import { SPACING } from "../constants/theme";
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
 export function useResponsive() {
@@ -17,13 +17,14 @@ export function useResponsive() {
   const moderateScale = (size, factor = 0.35) =>
     size + (scale(size) - size) * factor;
 
-  const horizontalPadding = isSmallPhone ? 16 : isTablet ? 28 : 20;
-
+  const horizontalPadding = isSmallPhone
+    ? SPACING.lg
+    : isTablet
+      ? SPACING.xxxl
+      : SPACING.xl;
   const contentMaxWidth = isTablet ? 900 : 560;
-
-  const cardPadding = isSmallPhone ? 16 : 20;
-
-  const sectionGap = isSmallPhone ? 16 : 20;
+  const cardPadding = isSmallPhone ? SPACING.lg : SPACING.xl;
+  const sectionGap = isSmallPhone ? SPACING.lg : SPACING.xl;
 
   return {
     width,

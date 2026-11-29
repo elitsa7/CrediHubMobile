@@ -17,6 +17,7 @@ import { useState, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 export default function EditProfileScreen() {
   const { isSmallPhone, horizontalPadding, cardPadding, moderateScale } =
@@ -205,7 +206,7 @@ export default function EditProfileScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()}>
+          <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="arrow-back" size={24} color="#233D8B" />
           </Pressable>
           <Text style={styles.title}>Лични данни</Text>
@@ -272,6 +273,7 @@ export default function EditProfileScreen() {
     </SafeAreaView>
   );
 }
+
 const createStyles = ({
   isSmallPhone,
   horizontalPadding,
@@ -281,28 +283,33 @@ const createStyles = ({
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: "#bac8e0",
+      backgroundColor: COLORS.background,
     },
     content: {
       flexGrow: 1,
       paddingHorizontal: horizontalPadding,
-      paddingTop: moderateScale(16),
-      paddingBottom: 30,
+      paddingTop: moderateScale(SPACING.lg),
+      paddingBottom: SPACING.xxxl,
     },
     header: {
       flexDirection: "row",
       alignItems: "center",
-      gap: moderateScale(16),
-      marginBottom: moderateScale(25),
+      gap: SPACING.lg,
+      marginBottom: SPACING.xxl,
     },
     title: {
-      fontSize: moderateScale(isSmallPhone ? 23 : 26),
+      fontSize: moderateScale(isSmallPhone ? 21 : 25),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
+      letterSpacing: 1,
+    },
+    backButton: {
+      padding: SPACING.xs,
     },
     avatarSection: {
       alignItems: "center",
-      marginBottom: 12,
+      marginBottom: SPACING.lg,
+      gap: SPACING.sm,
     },
     avatarButton: {
       position: "relative",
@@ -310,13 +317,13 @@ const createStyles = ({
     avatar: {
       width: moderateScale(110),
       height: moderateScale(110),
-      borderRadius: moderateScale(55),
+      borderRadius: RADIUS.full,
     },
     avatarPlaceholder: {
       width: moderateScale(110),
       height: moderateScale(110),
-      borderRadius: moderateScale(55),
-      backgroundColor: "#E2E8F0",
+      borderRadius: RADIUS.full,
+      backgroundColor: COLORS.surfaceSecondary,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -324,52 +331,56 @@ const createStyles = ({
       position: "absolute",
       right: 0,
       bottom: 0,
-      backgroundColor: "#233D8B",
-      width: moderateScale(34),
-      height: moderateScale(34),
-      borderRadius: moderateScale(17),
+      backgroundColor: COLORS.primary,
+      width: moderateScale(36),
+      height: moderateScale(36),
+      borderRadius: RADIUS.full,
       alignItems: "center",
       justifyContent: "center",
       borderWidth: 2,
-      borderColor: "#FFFFFF",
+      borderColor: COLORS.surface,
     },
     avatarText: {
-      marginTop: 10,
-      color: "#233D8B",
+      color: COLORS.primaryLight,
       fontWeight: "600",
       fontSize: moderateScale(13),
     },
     form: {
-      backgroundColor: "#FFFFFF",
+      backgroundColor: COLORS.surface,
       padding: cardPadding,
-      borderRadius: 18,
-      gap: 12,
+      borderRadius: RADIUS.xl,
+      gap: SPACING.md,
       width: "100%",
       maxWidth: 600,
       alignSelf: "center",
+      ...SHADOWS.card,
     },
     label: {
       fontSize: moderateScale(14),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     input: {
+      backgroundColor: COLORS.surface,
       borderWidth: 1,
-      borderColor: "#CBD5E1",
-      borderRadius: 10,
-      padding: moderateScale(13),
+      borderColor: COLORS.border,
+      borderRadius: RADIUS.md,
+      padding: moderateScale(14),
       fontSize: moderateScale(15),
-      color: "#1E293B",
+      color: COLORS.text,
     },
     saveButton: {
-      backgroundColor: "#233D8B",
-      borderRadius: 12,
+      backgroundColor: COLORS.primary,
+      borderRadius: RADIUS.md,
+      minHeight: 52,
       padding: moderateScale(15),
       alignItems: "center",
-      marginTop: 12,
+      justifyContent: "center",
+      marginTop: SPACING.sm,
+      ...SHADOWS.button,
     },
     saveText: {
-      color: "#FFFFFF",
+      color: COLORS.surface,
       fontWeight: "700",
       fontSize: moderateScale(15),
     },
@@ -377,12 +388,12 @@ const createStyles = ({
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
-      gap: 7,
-      paddingVertical: 16,
-      backgroundColor: "#bac8e0",
+      gap: SPACING.sm,
+      paddingVertical: SPACING.lg,
+      backgroundColor: COLORS.background,
     },
     footerText: {
-      color: "#71809B",
+      color: COLORS.textSecondary,
       fontSize: moderateScale(12),
     },
   });

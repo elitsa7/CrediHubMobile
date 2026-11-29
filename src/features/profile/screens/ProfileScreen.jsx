@@ -15,6 +15,7 @@ import { supabase } from "../../../lib/supabase";
 import { useResponsive } from "../../../utils/responsive";
 import { useCallback, useState } from "react";
 import { useRouter, useFocusEffect } from "expo-router";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 export default function ProfileScreen() {
   const { isSmallPhone, horizontalPadding, moderateScale, cardPadding } =
@@ -137,79 +138,74 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#233D8B" />
-          </Pressable>
-          <Text style={styles.title}>Моят профил</Text>
-        </View>
+      <View style={styles.header}>
+        <Text style={styles.title}>Моят профил</Text>
+      </View>
 
-        <Pressable style={styles.profileCard}>
-          <View style={styles.profileHeader}>
-            <View style={styles.avatar}>
-              {profile?.avatar_url ? (
-                <Image
-                  source={{ uri: profile.avatar_url }}
-                  style={styles.avatar}
-                />
-              ) : (
-                <Text style={styles.initials}>{initials}</Text>
-              )}
-            </View>
-
-            <View style={styles.profileInfo}>
-              <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
-                {displayName}
-              </Text>
-              <Text style={styles.email} numberOfLines={1} ellipsizeMode="tail">
-                {user?.email}
-              </Text>
-            </View>
+      <Pressable style={styles.profileCard}>
+        <View style={styles.profileHeader}>
+          <View style={styles.avatar}>
+            {profile?.avatar_url ? (
+              <Image
+                source={{ uri: profile.avatar_url }}
+                style={styles.avatar}
+              />
+            ) : (
+              <Text style={styles.initials}>{initials}</Text>
+            )}
           </View>
 
-          <View style={styles.profileDetails}>
-            <Ionicons name="phone-portrait-outline" size={18} color="#64748B" />
-            <Text style={styles.phone}>
-              {profile?.phone || "Няма добавен телефон"}
+          <View style={styles.profileInfo}>
+            <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+              {displayName}
+            </Text>
+            <Text style={styles.email} numberOfLines={1} ellipsizeMode="tail">
+              {user?.email}
             </Text>
           </View>
-        </Pressable>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Моят акаунт</Text>
-          <View style={styles.menuGroup}>
-            <Pressable
-              style={styles.menuItem}
-              onPress={() => router.push("/edit-profile")}
-            >
-              <Ionicons name="person-outline" size={22} color="#233D8B" />
-              <View style={styles.menuText}>
-                <Text style={styles.menuTitle}>Лични данни</Text>
-                <Text style={styles.menuDescription}>
-                  Управление на личната информация
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
-            </Pressable>
-
-            <View style={styles.menuDivider} />
-
-            <Pressable
-              style={styles.menuItem}
-              onPress={() => router.push("/security")}
-            >
-              <Ionicons name="lock-closed-outline" size={22} color="#233D8B" />
-              <View style={styles.menuText}>
-                <Text style={styles.menuTitle}>Сигурност и парола</Text>
-                <Text style={styles.menuDescription}>
-                  Управление на сигурността и паролата
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
-            </Pressable>
-          </View>
         </View>
-      </ScrollView>
+
+        <View style={styles.profileDetails}>
+          <Ionicons name="phone-portrait-outline" size={18} color="#64748B" />
+          <Text style={styles.phone}>
+            {profile?.phone || "Няма добавен телефон"}
+          </Text>
+        </View>
+      </Pressable>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Моят акаунт</Text>
+        <View style={styles.menuGroup}>
+          <Pressable
+            style={styles.menuItem}
+            onPress={() => router.push("/edit-profile")}
+          >
+            <Ionicons name="person-outline" size={22} color="#233D8B" />
+            <View style={styles.menuText}>
+              <Text style={styles.menuTitle}>Лични данни</Text>
+              <Text style={styles.menuDescription}>
+                Управление на личната информация
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
+          </Pressable>
+
+          <View style={styles.menuDivider} />
+
+          <Pressable
+            style={styles.menuItem}
+            onPress={() => router.push("/security")}
+          >
+            <Ionicons name="lock-closed-outline" size={22} color="#233D8B" />
+            <View style={styles.menuText}>
+              <Text style={styles.menuTitle}>Сигурност и парола</Text>
+              <Text style={styles.menuDescription}>
+                Управление на сигурността и паролата
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
+          </Pressable>
+        </View>
+      </View>
       <View style={styles.logoutSection}>
         <Pressable style={styles.logoutButton} onPress={handleLogout}>
           <Ionicons name="log-out-outline" size={21} color="#DC2626" />
@@ -229,43 +225,43 @@ const createStyles = ({
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: "#bac8e0",
+      backgroundColor: COLORS.background,
       paddingHorizontal: horizontalPadding,
-      paddingTop: moderateScale(isSmallPhone ? 16 : 20),
+      paddingTop: moderateScale(isSmallPhone ? SPACING.lg : SPACING.xl),
     },
     header: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 12,
-      marginBottom: moderateScale(isSmallPhone ? 18 : 24),
-    },
-    backButton: {
-      padding: 4,
+      justifyContent: "center",
+      gap: SPACING.md,
+      marginBottom: moderateScale(isSmallPhone ? SPACING.lg : SPACING.xl),
     },
     title: {
       fontSize: moderateScale(isSmallPhone ? 23 : 26),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
+      letterSpacing: 2,
     },
     profileCard: {
-      backgroundColor: "#FFFFFF",
+      backgroundColor: COLORS.surface,
       padding: cardPadding,
-      borderRadius: isSmallPhone ? 16 : 20,
-      marginBottom: moderateScale(isSmallPhone ? 20 : 24),
+      borderRadius: RADIUS.xl,
+      marginBottom: moderateScale(SPACING.xl),
       width: "100%",
       maxWidth: 600,
       alignSelf: "center",
+      ...SHADOWS.card,
     },
     profileHeader: {
       flexDirection: "row",
       alignItems: "center",
-      gap: moderateScale(isSmallPhone ? 10 : 14),
+      gap: moderateScale(isSmallPhone ? SPACING.sm : SPACING.md),
     },
     avatar: {
       width: moderateScale(isSmallPhone ? 54 : 64),
       height: moderateScale(isSmallPhone ? 54 : 64),
-      borderRadius: moderateScale(isSmallPhone ? 27 : 32),
-      backgroundColor: "#E8EEFF",
+      borderRadius: RADIUS.full,
+      backgroundColor: COLORS.surfaceSecondary,
       justifyContent: "center",
       alignItems: "center",
       overflow: "hidden",
@@ -273,43 +269,43 @@ const createStyles = ({
     initials: {
       fontSize: moderateScale(isSmallPhone ? 17 : 20),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     profileInfo: {
       flex: 1,
-      gap: 6,
+      gap: SPACING.sm,
       minWidth: 0,
     },
     profileDetails: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      marginTop: 16,
-      paddingTop: 14,
+      gap: SPACING.md,
+      marginTop: SPACING.lg,
+      paddingTop: SPACING.md,
       borderTopWidth: 1,
-      borderTopColor: "#E8EEFF",
+      borderTopColor: COLORS.border,
     },
     name: {
       fontSize: moderateScale(isSmallPhone ? 15 : 17),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
       letterSpacing: 0.2,
       flexShrink: 1,
     },
     email: {
       fontSize: moderateScale(isSmallPhone ? 12 : 13),
       fontWeight: "500",
-      color: "#71809B",
+      color: COLORS.textSecondary,
       flexShrink: 1,
     },
     phone: {
       fontSize: moderateScale(isSmallPhone ? 14 : 15),
       fontWeight: "600",
-      color: "#52658A",
+      color: COLORS.primaryLight,
       letterSpacing: 0.3,
     },
     section: {
-      marginTop: moderateScale(isSmallPhone ? 8 : 12),
+      marginTop: moderateScale(isSmallPhone ? SPACING.sm : SPACING.md),
       width: "100%",
       maxWidth: 600,
       alignSelf: "center",
@@ -317,30 +313,31 @@ const createStyles = ({
     sectionTitle: {
       fontSize: moderateScale(isSmallPhone ? 16 : 18),
       fontWeight: "700",
-      color: "#233D8B",
-      marginBottom: moderateScale(isSmallPhone ? 10 : 12),
+      color: COLORS.primary,
+      marginBottom: moderateScale(isSmallPhone ? SPACING.sm : SPACING.md),
+      letterSpacing: 1,
     },
     menuItem: {
-      backgroundColor: "#FFFFFF",
+      backgroundColor: COLORS.surface,
       padding: moderateScale(isSmallPhone ? 14 : 18),
-      borderRadius: isSmallPhone ? 12 : 14,
+      borderRadius: RADIUS.md,
       flexDirection: "row",
       alignItems: "center",
     },
     menuText: {
       flex: 1,
-      marginLeft: moderateScale(isSmallPhone ? 10 : 14),
+      marginLeft: moderateScale(isSmallPhone ? SPACING.sm : SPACING.md),
       minWidth: 0,
     },
     menuTitle: {
       fontSize: moderateScale(isSmallPhone ? 14 : 15),
       fontWeight: "600",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     menuDescription: {
       fontSize: moderateScale(isSmallPhone ? 11 : 12),
-      color: "#64748B",
-      marginTop: 4,
+      color: COLORS.textSecondary,
+      marginTop: SPACING.xs,
     },
     loadingContainer: {
       flex: 1,
@@ -348,45 +345,44 @@ const createStyles = ({
       alignItems: "center",
     },
     loadingText: {
-      marginTop: 12,
+      marginTop: SPACING.md,
       fontSize: moderateScale(isSmallPhone ? 13 : 14),
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     retryButton: {
-      marginTop: 18,
+      marginTop: SPACING.lg,
       fontSize: moderateScale(15),
       fontWeight: "700",
-      color: "#233D8B",
-      padding: 10,
+      color: COLORS.primaryLight,
+      padding: SPACING.md,
     },
     menuGroup: {
-      backgroundColor: "#FFFFFF",
-      borderRadius: isSmallPhone ? 12 : 14,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.md,
       overflow: "hidden",
+      ...SHADOWS.card,
     },
     menuDivider: {
       height: 1,
-      backgroundColor: "#E8EEFF",
+      backgroundColor: COLORS.border,
       marginHorizontal: moderateScale(isSmallPhone ? 14 : 18),
     },
     logoutSection: {
       marginTop: "auto",
-      paddingTop: 16,
-      paddingBottom: 12,
     },
     logoutButton: {
-      backgroundColor: "#FFFFFF",
+      backgroundColor: COLORS.surface,
       padding: moderateScale(isSmallPhone ? 14 : 18),
-      borderRadius: isSmallPhone ? 12 : 14,
+      borderRadius: RADIUS.md,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
-      gap: 10,
+      gap: SPACING.sm,
       borderWidth: 1,
       borderColor: "#FECACA",
     },
     logoutText: {
-      color: "#DC2626",
+      color: COLORS.danger,
       fontSize: moderateScale(isSmallPhone ? 14 : 15),
       fontWeight: "700",
     },

@@ -9,6 +9,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { usePayment } from "../hooks/usePayment";
+import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 const formatMoney = (value) =>
   `${Number(value || 0).toLocaleString("bg-BG", {
@@ -17,6 +19,21 @@ const formatMoney = (value) =>
   })} €`;
 
 export default function PaymentScreen({ installmentId, amount }) {
+  const {
+    isSmallPhone,
+    horizontalPadding,
+    contentMaxWidth,
+    moderateScale,
+    cardPadding,
+  } = useResponsive();
+
+  const styles = createStyles({
+    isSmallPhone,
+    horizontalPadding,
+    contentMaxWidth,
+    moderateScale,
+    cardPadding,
+  });
   const router = useRouter();
   const { payInstallment, isLoading, error } = usePayment();
   const [message, setMessage] = useState("");
@@ -78,65 +95,79 @@ export default function PaymentScreen({ installmentId, amount }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#BAC8E0",
-  },
-  content: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 24,
-    gap: 20,
-  },
-  title: {
-    fontSize: 27,
-    fontWeight: "800",
-    color: "#233D8B",
-  },
-  card: {
-    backgroundColor: "#FFFFFF",
-    padding: 24,
-    borderRadius: 20,
-    gap: 12,
-  },
-  label: {
-    color: "#64748B",
-    fontSize: 14,
-  },
-  amount: {
-    color: "#233D8B",
-    fontSize: 32,
-    fontWeight: "800",
-  },
-  button: {
-    backgroundColor: "#233D8B",
-    padding: 17,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  backButton: {
-    alignItems: "center",
-    padding: 12,
-  },
-  backText: {
-    color: "#233D8B",
-    fontWeight: "700",
-  },
-  error: {
-    color: "#B91C1C",
-    fontSize: 13,
-  },
-  message: {
-    color: "#64748B",
-    fontSize: 13,
-  },
-});
+const createStyles = ({
+  isSmallPhone,
+  horizontalPadding,
+  contentMaxWidth,
+  moderateScale,
+  cardPadding,
+}) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: COLORS.background,
+    },
+    content: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: horizontalPadding,
+      paddingVertical: SPACING.xxl,
+      gap: SPACING.lg,
+      width: "100%",
+      maxWidth: contentMaxWidth,
+      alignSelf: "center",
+    },
+    iconContainer: {
+      marginBottom: SPACING.sm,
+    },
+    title: {
+      fontSize: moderateScale(isSmallPhone ? 23 : 26),
+      fontWeight: "800",
+      color: COLORS.primary,
+      textAlign: "center",
+    },
+    description: {
+      fontSize: moderateScale(15),
+      color: COLORS.textSecondary,
+      textAlign: "center",
+    },
+    card: {
+      width: "100%",
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.xl,
+      padding: cardPadding,
+      alignItems: "center",
+      gap: SPACING.md,
+      marginVertical: SPACING.md,
+      ...SHADOWS.card,
+    },
+    label: {
+      color: COLORS.textSecondary,
+      fontSize: moderateScale(14),
+    },
+    amount: {
+      fontSize: moderateScale(isSmallPhone ? 27 : 30),
+      fontWeight: "800",
+      color: COLORS.primary,
+    },
+    testLabel: {
+      color: COLORS.textSecondary,
+      fontSize: moderateScale(12),
+    },
+    button: {
+      width: "100%",
+      backgroundColor: COLORS.primary,
+      padding: SPACING.lg,
+      borderRadius: RADIUS.md,
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: moderateScale(54),
+      ...SHADOWS.button,
+    },
+    buttonText: {
+      color: COLORS.surface,
+      fontWeight: "700",
+      fontSize: moderateScale(15),
+    },
+  });

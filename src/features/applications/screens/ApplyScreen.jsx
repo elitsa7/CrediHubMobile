@@ -1,10 +1,21 @@
-import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { supabase } from "../../../lib/supabase";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 import { useAuth } from "../../auth/context/AuthContext";
 import ApplicationReview from "../components/ApplicationReview";
@@ -267,72 +278,70 @@ export default function ApplyScreen() {
     }
   }, [user?.id, user?.email]);
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View style={styles.header}>
-          <Pressable
-            onPress={() => {
-              if (step === 2) {
-                setStep(1);
-              } else {
-                router.back();
-              }
-            }}
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
-            <Ionicons name="arrow-back" size={25} color="#233D8B" />
-          </Pressable>
-          <View style={styles.stepperContainer}>{renderSteps()}</View>
-        </View>
+            <View style={styles.header}>
+              <View style={styles.stepperContainer}>{renderSteps()}</View>
+            </View>
 
-        {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <Text style={styles.loadingText}>Зареждане на профила...</Text>
-          </View>
-        ) : (
-          <>
-            {step === 1 && (
-              <ApplicationFormStep
-                profile={profile}
-                loan={loan}
-                monthlyIncome={monthlyIncome}
-                setMonthlyIncome={setMonthlyIncome}
-                workplace={workplace}
-                setWorkplace={setWorkplace}
-                employmentType={employmentType}
-                setEmploymentType={setEmploymentType}
-                loanPurpose={loanPurpose}
-                setLoanPurpose={setLoanPurpose}
-                onNext={handleNext}
-              />
-            )}
+            {isLoading ? (
+              <View style={styles.loadingContainer}>
+                <Text style={styles.loadingText}>Зареждане на профила...</Text>
+              </View>
+            ) : (
+              <>
+                {step === 1 && (
+                  <ApplicationFormStep
+                    profile={profile}
+                    loan={loan}
+                    monthlyIncome={monthlyIncome}
+                    setMonthlyIncome={setMonthlyIncome}
+                    workplace={workplace}
+                    setWorkplace={setWorkplace}
+                    employmentType={employmentType}
+                    setEmploymentType={setEmploymentType}
+                    loanPurpose={loanPurpose}
+                    setLoanPurpose={setLoanPurpose}
+                    onNext={handleNext}
+                  />
+                )}
 
-            {step === 2 && (
-              <ApplicationReview
-                profile={profile}
-                monthlyIncome={monthlyIncome}
-                workplace={workplace}
-                employmentType={employmentType}
-                loanPurpose={loanPurpose}
-                loan={loan}
-                onBack={() => setStep(1)}
-                onSubmit={handleSubmit}
-                isSubmitting={isSubmitting}
-              />
-            )}
+                {step === 2 && (
+                  <ApplicationReview
+                    profile={profile}
+                    monthlyIncome={monthlyIncome}
+                    workplace={workplace}
+                    employmentType={employmentType}
+                    loanPurpose={loanPurpose}
+                    loan={loan}
+                    onBack={() => setStep(1)}
+                    onSubmit={handleSubmit}
+                    isSubmitting={isSubmitting}
+                  />
+                )}
 
-            {step === 3 && (
-              <ApplicationSuccess
-                applicationId={applicationId}
-                result={applicationResult}
-                onHome={() => router.replace("/home")}
-              />
+                {step === 3 && (
+                  <ApplicationSuccess
+                    applicationId={applicationId}
+                    result={applicationResult}
+                    onHome={() => router.replace("/home")}
+                  />
+                )}
+              </>
             )}
-          </>
-        )}
-      </ScrollView>
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -346,35 +355,34 @@ const createStyles = ({
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: "#BAC8E0",
+      backgroundColor: COLORS.background,
     },
     scrollContent: {
       paddingHorizontal: horizontalPadding,
-      paddingTop: 4,
-      paddingBottom: 30,
+      paddingTop: SPACING.lg,
+      paddingBottom: SPACING.xxxl,
       width: "100%",
     },
     header: {
-      flexDirection: "row",
-      alignItems: "center",
       width: "100%",
-      gap: moderateScale(width < 360 ? 8 : 12),
-      marginBottom: 15,
+      alignItems: "center",
+      marginBottom: SPACING.md,
     },
     loadingContainer: {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      paddingVertical: 40,
+      paddingVertical: SPACING.xxxl,
     },
     loadingText: {
-      color: "#233D8B",
+      color: COLORS.primaryLight,
       fontSize: moderateScale(15),
       fontWeight: "600",
     },
     stepperContainer: {
-      flex: 1,
-      minWidth: 0,
+      width: "100%",
+      alignItems: "center",
+      transform: [{ translateX: -10 }],
     },
     stepper: {
       width: "100%",
@@ -391,35 +399,35 @@ const createStyles = ({
       flex: 1,
       minWidth: 0,
       alignItems: "center",
-      gap: 4,
+      gap: SPACING.xs,
     },
     stepCircle: {
       width: moderateScale(isSmallPhone ? 26 : 30),
       height: moderateScale(isSmallPhone ? 26 : 30),
-      borderRadius: moderateScale(isSmallPhone ? 13 : 15),
-      backgroundColor: "#E8EDF5",
+      borderRadius: RADIUS.full,
+      backgroundColor: COLORS.surfaceSecondary,
       justifyContent: "center",
       alignItems: "center",
     },
     stepCircleActive: {
-      backgroundColor: "#233D8B",
+      backgroundColor: COLORS.primary,
     },
     stepNumber: {
-      color: "#64748B",
+      color: COLORS.textSecondary,
       fontWeight: "700",
       fontSize: moderateScale(13),
     },
     stepNumberActive: {
-      color: "#FFFFFF",
+      color: COLORS.surface,
     },
     stepLabel: {
-      color: "#94A3B8",
+      color: COLORS.textMuted,
       fontSize: moderateScale(isSmallPhone ? 10 : width > 430 ? 13 : 12),
       fontWeight: "500",
       textAlign: "center",
     },
     stepLabelActive: {
-      color: "#233D8B",
+      color: COLORS.primary,
       fontWeight: "800",
     },
   });

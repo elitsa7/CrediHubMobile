@@ -1,27 +1,62 @@
+import { View } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, RADIUS } from "../../../constants/theme";
 
 export default function TabsLayout() {
   const { isSmallPhone, moderateScale } = useResponsive();
+
+  const renderIcon = (name) => {
+    const TabIcon = ({ focused }) => (
+      <View
+        style={{
+          width: moderateScale(42),
+          height: moderateScale(34),
+          borderRadius: RADIUS.md,
+          backgroundColor: focused ? "#FFFFFF" : "transparent",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <Ionicons
+          name={name}
+          size={moderateScale(24)}
+          color={focused ? COLORS.primary : "#BBD2FF"}
+        />
+      </View>
+    );
+
+    TabIcon.displayName = `TabIcon-${name}`;
+
+    return TabIcon;
+  };
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#233D8B",
-        tabBarInactiveTintColor: "#94A3B8",
+
+        tabBarActiveTintColor: "#FFFFFF",
+        tabBarInactiveTintColor: "#BBD2FF",
+
         tabBarStyle: {
-          backgroundColor: "#FFFFFF",
-          height: moderateScale(isSmallPhone ? 60 : 65),
-          paddingBottom: moderateScale(isSmallPhone ? 6 : 8),
-          paddingTop: moderateScale(8),
+          backgroundColor: COLORS.primary,
+          height: moderateScale(isSmallPhone ? 70 : 76),
+          paddingTop: moderateScale(7),
+          paddingBottom: moderateScale(8),
           borderTopWidth: 0,
-          elevation: 10,
+          elevation: 12,
         },
+
+        tabBarIconStyle: {
+          marginBottom: 1,
+        },
+
         tabBarLabelStyle: {
           fontSize: moderateScale(isSmallPhone ? 10 : 11),
-          fontWeight: "600",
+          fontWeight: "700",
+          marginTop: 5,
         },
       }}
     >
@@ -29,9 +64,7 @@ export default function TabsLayout() {
         name="home"
         options={{
           title: "Начало",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
-          ),
+          tabBarIcon: renderIcon("home-outline"),
         }}
       />
 
@@ -39,9 +72,7 @@ export default function TabsLayout() {
         name="loans"
         options={{
           title: "Кредити",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="wallet-outline" size={size} color={color} />
-          ),
+          tabBarIcon: renderIcon("wallet-outline"),
         }}
       />
 
@@ -49,9 +80,7 @@ export default function TabsLayout() {
         name="calculator"
         options={{
           title: "Калкулатор",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="calculator-outline" size={size} color={color} />
-          ),
+          tabBarIcon: renderIcon("calculator-outline"),
         }}
       />
 
@@ -59,9 +88,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: "Профил",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color} />
-          ),
+          tabBarIcon: renderIcon("person-outline"),
         }}
       />
     </Tabs>

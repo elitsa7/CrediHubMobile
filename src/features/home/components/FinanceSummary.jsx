@@ -8,11 +8,12 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 export default function FinanceSummary({ loans = [], isLoading, error }) {
   const router = useRouter();
 
-  const { isSmallPhone, isTablet, cardPadding, moderateScale, sectionGap } =
+  const { isSmallPhone, isTablet, cardPadding, moderateScale } =
     useResponsive();
 
   const styles = createStyles({
@@ -20,7 +21,6 @@ export default function FinanceSummary({ loans = [], isLoading, error }) {
     isTablet,
     cardPadding,
     moderateScale,
-    sectionGap,
   });
 
   const activeLoansList = loans.filter((loan) => loan.status === "active");
@@ -90,13 +90,7 @@ export default function FinanceSummary({ loans = [], isLoading, error }) {
   );
 }
 
-const createStyles = ({
-  isSmallPhone,
-  isTablet,
-  cardPadding,
-  moderateScale,
-  sectionGap,
-}) =>
+const createStyles = ({ isSmallPhone, isTablet, cardPadding, moderateScale }) =>
   StyleSheet.create({
     container: {
       marginTop: moderateScale(28),
@@ -104,50 +98,43 @@ const createStyles = ({
     cardsContainer: {
       flexDirection: isSmallPhone ? "column" : "row",
       flexWrap: "wrap",
-      gap: sectionGap,
+      gap: 10,
     },
     financeCard: {
       flex: isSmallPhone ? undefined : 1,
       width: isSmallPhone ? "100%" : undefined,
       minWidth: isTablet ? 220 : 0,
-      backgroundColor: "#FFFFFF",
-      borderRadius: 20,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.lg,
       padding: cardPadding,
       minHeight: isSmallPhone ? 130 : 145,
       justifyContent: "space-between",
-      shadowColor: "#233D8B",
-      shadowOffset: {
-        width: 0,
-        height: 3,
-      },
-      shadowOpacity: 0.08,
-      shadowRadius: 8,
-      elevation: 3,
+      ...SHADOWS.card,
     },
     iconContainer: {
-      width: 38,
-      height: 38,
-      borderRadius: 12,
-      backgroundColor: "#E8EEFF",
+      width: 42,
+      height: 42,
+      borderRadius: RADIUS.md,
+      backgroundColor: COLORS.surfaceSecondary,
       justifyContent: "center",
       alignItems: "center",
-      marginBottom: 12,
+      marginBottom: SPACING.md,
     },
     cardLabel: {
-      fontSize: moderateScale(12),
-      fontWeight: "500",
-      color: "#64748B",
-      marginBottom: 8,
+      fontSize: moderateScale(13),
+      fontWeight: "600",
+      color: COLORS.textSecondary,
+      marginBottom: SPACING.sm,
     },
     value: {
       fontSize: moderateScale(23),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
       flexShrink: 1,
     },
     error: {
       fontSize: moderateScale(22),
       fontWeight: "700",
-      color: "#DC2626",
+      color: COLORS.danger,
     },
   });

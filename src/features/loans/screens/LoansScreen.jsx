@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useLoans } from "../hooks/useLoans";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 export default function LoansScreen() {
   const {
@@ -24,17 +25,11 @@ export default function LoansScreen() {
   } = useLoans();
   const router = useRouter();
 
-  const {
-    horizontalPadding,
-    contentMaxWidth,
-    cardPadding,
-    moderateScale,
-    sectionGap,
-  } = useResponsive();
+  const { horizontalPadding, cardPadding, moderateScale, sectionGap } =
+    useResponsive();
 
   const styles = createStyles({
     horizontalPadding,
-    contentMaxWidth,
     cardPadding,
     moderateScale,
     sectionGap,
@@ -52,23 +47,40 @@ export default function LoansScreen() {
     >
       <View style={styles.cardHeader}>
         <View style={styles.iconContainer}>
-          <Ionicons name="wallet-outline" size={24} color="#233D8B" />
+          <Ionicons name="wallet-outline" size={22} color={COLORS.primary} />
         </View>
 
-        <Text style={styles.loanName}>
-          {item.name || "Потребителски кредит"}
-        </Text>
+        <View style={styles.loanTitleContainer}>
+          <Text style={styles.loanName}>
+            {item.name || "Потребителски кредит"}
+          </Text>
+          <Text
+            style={[
+              styles.loanStatus,
+              completedLoans.some((loan) => loan.id === item.id) &&
+                styles.completedLoanStatus,
+            ]}
+          >
+            {completedLoans.some((loan) => loan.id === item.id)
+              ? "Приключен кредит"
+              : "Активен кредит"}
+          </Text>
+        </View>
+
+        <Ionicons name="chevron-forward" size={20} color={COLORS.textMuted} />
       </View>
 
-      <Text style={styles.label}>Размер на кредита</Text>
+      <View style={styles.amountContainer}>
+        <Text style={styles.label}>Размер на кредита</Text>
 
-      <Text style={styles.amount}>
-        {Number(item.principal_amount).toLocaleString("bg-BG", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}{" "}
-        €
-      </Text>
+        <Text style={styles.amount}>
+          {Number(item.principal_amount).toLocaleString("bg-BG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}{" "}
+          €
+        </Text>
+      </View>
 
       <View style={styles.divider} />
 
@@ -87,10 +99,31 @@ export default function LoansScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Моите кредити</Text>
-        <Text style={styles.subtitle}>Управлявай своите активни кредити</Text>
+        <View style={styles.statsContainer}>
+          <View style={styles.statCard}>
+            <View style={styles.statIcon}>
+              <Ionicons name="wallet-outline" size={20} color={COLORS.accent} />
+            </View>
+
+            <Text style={styles.statValue}>{activeLoans.length}</Text>
+            <Text style={styles.statLabel}>Активни кредити</Text>
+          </View>
+
+          <View style={styles.statCard}>
+            <View style={[styles.statIcon, styles.completedStatIcon]}>
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={20}
+                color={COLORS.success}
+              />
+            </View>
+
+            <Text style={styles.statValue}>{completedLoans.length}</Text>
+            <Text style={styles.statLabel}>Приключени</Text>
+          </View>
+        </View>
       </View>
 
       {isLoading ? (
@@ -114,13 +147,14 @@ export default function LoansScreen() {
         </View>
       ) : (
         <FlatList
+          style={styles.listView}
           data={activeLoans}
           renderItem={renderLoan}
           keyExtractor={(item) => item.id.toString()}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
-            <Text style={styles.sectionTitle}>Активни кредити</Text>
+            <Text style={styles.sectionTitle}>Твоите активни кредити</Text>
           }
           ListEmptyComponent={
             <Text style={styles.message}>Нямаш активни кредити.</Text>
@@ -128,9 +162,7 @@ export default function LoansScreen() {
           ListFooterComponent={
             completedLoans.length > 0 ? (
               <View style={styles.completedSection}>
-                <Text style={styles.sectionTitle}>
-                  Приключени кредити ({completedLoans.length})
-                </Text>
+                <Text style={styles.sectionTitle}>Кредитна история</Text>
 
                 {completedLoans.map((loan) => (
                   <View key={loan.id}>{renderLoan({ item: loan })}</View>
@@ -152,96 +184,156 @@ export default function LoansScreen() {
   );
 }
 
-const createStyles = ({
-  horizontalPadding,
-  contentMaxWidth,
-  cardPadding,
-  moderateScale,
-  sectionGap,
-}) =>
+const createStyles = ({ horizontalPadding, cardPadding, moderateScale }) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: "#bac8e0",
-      paddingHorizontal: horizontalPadding,
       width: "100%",
-      maxWidth: contentMaxWidth,
-      alignSelf: "center",
+      backgroundColor: COLORS.background,
+      paddingHorizontal: horizontalPadding,
     },
     header: {
-      paddingTop: moderateScale(20),
-      paddingBottom: moderateScale(24),
+      paddingTop: moderateScale(SPACING.xl),
+      paddingBottom: moderateScale(SPACING.lg),
     },
     title: {
       fontSize: moderateScale(27),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
+      letterSpacing: -0.5,
     },
     subtitle: {
       fontSize: moderateScale(14),
-      color: "#64748B",
-      marginTop: 6,
+      color: COLORS.textSecondary,
+      marginTop: SPACING.sm,
+    },
+    statsContainer: {
+      flexDirection: "row",
+      gap: SPACING.md,
+      marginBottom: SPACING.xl,
+    },
+    statCard: {
+      flex: 1,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.lg,
+      padding: cardPadding,
+      ...SHADOWS.card,
+    },
+    statIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: RADIUS.md,
+      backgroundColor: COLORS.surfaceSecondary,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: SPACING.md,
+    },
+    completedStatIcon: {
+      backgroundColor: "#DCFCE7",
+    },
+    statValue: {
+      fontSize: moderateScale(25),
+      fontWeight: "800",
+      color: COLORS.primary,
+    },
+    statLabel: {
+      fontSize: moderateScale(12),
+      color: COLORS.textSecondary,
+      marginTop: SPACING.xs,
+    },
+    listView: {
+      flex: 1,
+      minHeight: 0,
+      width: "100%",
+    },
+    list: {
+      flexGrow: 1,
+      paddingTop: SPACING.xs,
+      paddingBottom: SPACING.xxxl,
+    },
+    sectionTitle: {
+      fontSize: moderateScale(19),
+      fontWeight: "800",
+      color: COLORS.primary,
+      letterSpacing: -0.4,
+      marginBottom: SPACING.lg,
     },
     loanCard: {
-      backgroundColor: "#FFFFFF",
-      borderRadius: 20,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.xl,
       padding: cardPadding,
-      marginBottom: sectionGap,
+      marginBottom: SPACING.lg,
+      ...SHADOWS.card,
     },
     cardHeader: {
       flexDirection: "row",
       alignItems: "center",
-      marginBottom: sectionGap,
+      gap: SPACING.md,
     },
     iconContainer: {
-      width: 44,
-      height: 44,
+      width: 46,
+      height: 46,
       flexShrink: 0,
-      borderRadius: 14,
-      backgroundColor: "#E8EEFF",
+      borderRadius: RADIUS.md,
+      backgroundColor: COLORS.surfaceSecondary,
       justifyContent: "center",
       alignItems: "center",
-      marginRight: 12,
     },
-    loanName: {
+    loanTitleContainer: {
       flex: 1,
       minWidth: 0,
-      flexShrink: 1,
+    },
+    loanName: {
       fontSize: moderateScale(16),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
+    },
+    loanStatus: {
+      fontSize: moderateScale(12),
+      color: COLORS.success,
+      fontWeight: "600",
+      marginTop: 3,
+    },
+    completedLoanStatus: {
+      color: COLORS.danger,
+    },
+    amountContainer: {
+      marginTop: SPACING.md,
+      marginBottom: SPACING.sm,
     },
     label: {
       fontSize: moderateScale(13),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     amount: {
       fontSize: moderateScale(27),
       fontWeight: "800",
-      color: "#172554",
-      marginTop: 5,
+      color: COLORS.primary,
+      marginTop: SPACING.xs,
       flexShrink: 1,
     },
     divider: {
       height: 1,
-      backgroundColor: "#E2E8F0",
-      marginVertical: 18,
+      backgroundColor: COLORS.border,
+      marginVertical: SPACING.md,
     },
     details: {
       flexDirection: "row",
-      flexWrap: "wrap",
       justifyContent: "space-between",
-      gap: 16,
+      gap: SPACING.md,
     },
     detailColumn: {
       flex: 1,
-      minWidth: 110,
+      minWidth: 0,
     },
     detailValue: {
-      fontSize: moderateScale(15),
+      fontSize: moderateScale(16),
       fontWeight: "700",
-      color: "#233D8B",
-      marginTop: 6,
+      color: COLORS.primary,
+      marginTop: SPACING.xs,
+    },
+    completedSection: {
+      marginTop: SPACING.sm,
     },
     center: {
       flex: 1,
@@ -252,33 +344,21 @@ const createStyles = ({
     emptyTitle: {
       fontSize: moderateScale(18),
       fontWeight: "700",
-      color: "#233D8B",
-      marginTop: 16,
+      color: COLORS.primary,
+      marginTop: SPACING.lg,
       textAlign: "center",
     },
     message: {
       fontSize: moderateScale(14),
-      color: "#64748B",
+      color: COLORS.textSecondary,
       textAlign: "center",
-      marginTop: 10,
+      marginTop: SPACING.sm,
     },
     error: {
       fontSize: moderateScale(16),
       fontWeight: "700",
-      color: "#DC2626",
-      marginTop: 12,
+      color: COLORS.danger,
+      marginTop: SPACING.md,
       textAlign: "center",
-    },
-    list: {
-      paddingBottom: 24,
-    },
-    sectionTitle: {
-      fontSize: moderateScale(17),
-      fontWeight: "800",
-      color: "#233D8B",
-      marginBottom: 10,
-    },
-    completedSection: {
-      marginTop: 5,
     },
   });

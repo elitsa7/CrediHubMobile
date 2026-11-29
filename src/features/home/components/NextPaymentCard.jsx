@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 const formatMoney = (value) =>
   `${Number(value || 0).toLocaleString("bg-BG", {
@@ -30,19 +31,14 @@ export default function NextPaymentCard({ loans = [], isLoading, error }) {
     .filter((loan) => loan.status === "active")
     .flatMap((loan) =>
       (loan.installments ?? [])
-        .filter(
-          (installment) =>
-            installment.status !== "paid" &&
-            Number(installment.total_amount) >
-              Number(installment.paid_amount || 0),
-        )
+        .filter((installment) => installment.status !== "paid")
         .map((installment) => ({
           ...installment,
           loanName: loan.name,
         })),
     )
     .sort((a, b) => {
-      const dateComparison = a.due_date.localeCompare(b.due_date);
+      const dateComparison = (a.due_date || "").localeCompare(b.due_date || "");
 
       if (dateComparison !== 0) return dateComparison;
 
@@ -51,12 +47,7 @@ export default function NextPaymentCard({ loans = [], isLoading, error }) {
 
   const nextInstallment = nextInstallments[0];
 
-  const totalAmount = Number(nextInstallment?.total_amount || 0);
-  const paidAmount = Number(nextInstallment?.paid_amount || 0);
-  const remainingAmount = Math.max(0, totalAmount - paidAmount);
-
-  const progress =
-    totalAmount > 0 ? Math.min((paidAmount / totalAmount) * 100, 100) : 0;
+  const installmentAmount = Number(nextInstallment?.total_amount || 0);
 
   const isOverdue =
     nextInstallment?.status === "overdue" ||
@@ -96,41 +87,33 @@ export default function NextPaymentCard({ loans = [], isLoading, error }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.label}>СЛЕДВАЩА ВНОСКА</Text>
-        <Text style={styles.subtitle}>
-          {nextInstallment.loanName || "Потребителски кредит"}
-        </Text>
-      </View>
+      <View style={styles.topRow}>
+        <View style={styles.header}>
+          <Text style={styles.label}>СЛЕДВАЩА ВНОСКА</Text>
 
-      <View style={[styles.statusBadge, isOverdue && styles.overdueBadge]}>
-        <Text style={[styles.statusText, isOverdue && styles.overdueText]}>
-          {isOverdue ? "ПРОСРОЧЕНА" : "ПРЕДСТОЯЩО"}
-        </Text>
-      </View>
+          <Text style={styles.subtitle}>
+            {nextInstallment.loanName || "Потребителски кредит"}
+          </Text>
+        </View>
 
-      <View style={styles.amountContainer}>
-        <Text style={styles.amountLabel}>Оставаща сума за плащане</Text>
-        <Text style={styles.amount}>{formatMoney(remainingAmount)}</Text>
-      </View>
-
-      <View style={styles.paymentInfo}>
-        <View style={styles.infoRow}>
-          <Ionicons name="calendar-outline" size={18} color="#64748b" />
-          <Text style={styles.infoText}>
-            Дата на плащане: {formatDate(nextInstallment.due_date)}
+        <View style={[styles.statusBadge, isOverdue && styles.overdueBadge]}>
+          <Text style={[styles.statusText, isOverdue && styles.overdueText]}>
+            {isOverdue ? "ПРОСРОЧЕНА" : "ПРЕДСТОЯЩА"}
           </Text>
         </View>
       </View>
 
-      <View style={styles.progressContainer}>
-        <View style={styles.progressHeader}>
-          <Text style={styles.progressLabel}>Погасена част</Text>
-          <Text style={styles.progressPercentage}>{progress.toFixed(0)}%</Text>
-        </View>
+      <View style={styles.amountContainer}>
+        <Text style={styles.amountLabel}>Сума на вноската</Text>
+        <Text style={styles.amount}>{formatMoney(installmentAmount)}</Text>
+      </View>
 
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${progress}%` }]} />
+      <View style={styles.paymentInfo}>
+        <View style={styles.infoRow}>
+          <Ionicons name="calendar-outline" size={18} color="#64748B" />
+          <Text style={styles.infoText}>
+            Дата на плащане: {formatDate(nextInstallment.due_date)}
+          </Text>
         </View>
       </View>
     </View>
@@ -145,110 +128,82 @@ const createStyles = ({
 }) =>
   StyleSheet.create({
     container: {
-      backgroundColor: "#FFFFFF",
-      borderRadius: 20,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.lg,
       padding: cardPadding,
       marginTop: sectionGap,
+      ...SHADOWS.card,
     },
     center: {
       alignItems: "center",
       justifyContent: "center",
-      gap: 12,
+      gap: SPACING.md,
       minHeight: 150,
     },
-    header: {
-      flexDirection: "column",
+    topRow: {
+      flexDirection: "row",
       alignItems: "flex-start",
-      gap: 5,
-      marginBottom: 18,
+      justifyContent: "space-between",
+      gap: SPACING.sm,
+      marginBottom: SPACING.xl,
+    },
+    header: {
+      flex: 1,
+      gap: SPACING.xs,
     },
     label: {
       fontSize: moderateScale(isSmallPhone ? 12 : 13),
       fontWeight: "700",
-      color: "#64748b",
-      letterSpacing: 1,
+      color: COLORS.textSecondary,
+      letterSpacing: 0.7,
     },
     subtitle: {
-      fontSize: moderateScale(isSmallPhone ? 13 : 14),
-      color: "#10285C",
-      marginTop: 4,
-      fontWeight: "600",
+      fontSize: moderateScale(15),
+      color: COLORS.primary,
+      fontWeight: "700",
     },
     statusBadge: {
       alignSelf: "flex-start",
       backgroundColor: "#FEF3C7",
-      paddingHorizontal: 14,
-      paddingVertical: 7,
-      borderRadius: 20,
-      marginBottom: 16,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm,
+      borderRadius: RADIUS.full,
     },
     statusText: {
-      fontSize: moderateScale(11),
-      fontWeight: "600",
+      fontSize: moderateScale(10),
+      fontWeight: "700",
       color: "#92400E",
     },
     overdueBadge: {
       backgroundColor: "#FEE2E2",
     },
     overdueText: {
-      color: "#B91C1C",
+      color: COLORS.danger,
     },
     amountContainer: {
-      marginBottom: 18,
+      marginBottom: SPACING.lg,
     },
     amountLabel: {
       fontSize: moderateScale(13),
-      color: "#64748b",
-      marginBottom: 6,
+      color: COLORS.textSecondary,
+      marginBottom: SPACING.xs,
     },
     amount: {
-      fontSize: moderateScale(isSmallPhone ? 28 : 34),
-      fontWeight: "700",
-      color: "#10285C",
+      fontSize: moderateScale(isSmallPhone ? 29 : 34),
+      fontWeight: "800",
+      color: COLORS.primary,
     },
     paymentInfo: {
-      gap: 12,
-      marginBottom: 20,
+      marginBottom: 0,
     },
     infoRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      flexWrap: "wrap",
+      gap: SPACING.sm,
     },
     infoText: {
       fontSize: moderateScale(isSmallPhone ? 12 : 14),
-      color: "#475569",
+      color: COLORS.textSecondary,
       flexShrink: 1,
-    },
-    progressContainer: {
-      marginTop: 4,
-    },
-    progressHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 10,
-    },
-    progressLabel: {
-      fontSize: moderateScale(13),
-      fontWeight: "600",
-      color: "#475569",
-    },
-    progressPercentage: {
-      fontSize: moderateScale(13),
-      fontWeight: "700",
-      color: "#10285C",
-    },
-    progressBar: {
-      height: 8,
-      backgroundColor: "#E2E8F0",
-      borderRadius: 10,
-      overflow: "hidden",
-    },
-    progressFill: {
-      height: "100%",
-      backgroundColor: "#3159A5",
-      borderRadius: 10,
     },
   });

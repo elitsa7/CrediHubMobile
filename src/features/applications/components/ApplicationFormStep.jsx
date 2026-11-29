@@ -1,6 +1,7 @@
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 export default function ApplicationFormStep({
   profile,
@@ -14,6 +15,7 @@ export default function ApplicationFormStep({
   loanPurpose,
   setLoanPurpose,
   onNext,
+  onBack,
 }) {
   const { isSmallPhone, cardPadding, moderateScale, sectionGap } =
     useResponsive();
@@ -43,7 +45,7 @@ export default function ApplicationFormStep({
   const renderHeader = (icon, title) => (
     <View style={styles.cardHeader}>
       <View style={styles.iconContainer}>
-        <Ionicons name={icon} size={20} color="#233D8B" />
+        <Ionicons name={icon} size={22} color="#233D8B" />
       </View>
       <Text style={styles.sectionTitle}>{title}</Text>
     </View>
@@ -160,6 +162,10 @@ export default function ApplicationFormStep({
         <Text style={styles.nextButtonText}>Продължи към преглед</Text>
         <Ionicons name="arrow-forward" size={19} color="#FFFFFF" />
       </Pressable>
+      <Pressable style={styles.backButton} onPress={onBack}>
+        <Ionicons name="arrow-back" size={18} color="#233D8B" />
+        <Text style={styles.backButtonText}>Назад към калкулатора</Text>
+      </Pressable>
     </View>
   );
 }
@@ -191,68 +197,70 @@ const createStyles = ({
   StyleSheet.create({
     container: {
       gap: sectionGap / 2,
+      paddingBottom: SPACING.xl,
     },
     card: {
-      backgroundColor: "#FFFFFF",
-      borderRadius: 18,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.xl,
       padding: cardPadding,
-      gap: 11,
+      gap: SPACING.md,
+      ...SHADOWS.card,
     },
     cardHeader: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      marginBottom: 3,
+      gap: SPACING.md,
+      marginBottom: SPACING.xs,
     },
     iconContainer: {
-      width: moderateScale(36),
-      height: moderateScale(36),
-      borderRadius: moderateScale(11),
-      backgroundColor: "#EEF2FA",
+      width: moderateScale(44),
+      height: moderateScale(44),
+      borderRadius: RADIUS.md,
+      backgroundColor: COLORS.surfaceSecondary,
       alignItems: "center",
       justifyContent: "center",
     },
     sectionTitle: {
       fontSize: moderateScale(16),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
       flexShrink: 1,
     },
     infoRow: {
-      gap: 4,
-      paddingBottom: 9,
+      gap: SPACING.xs,
+      paddingBottom: SPACING.md,
       borderBottomWidth: 1,
-      borderBottomColor: "#EEF1F6",
+      borderBottomColor: COLORS.border,
     },
     infoLabel: {
       fontSize: moderateScale(12),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     infoValue: {
       fontSize: moderateScale(15),
       fontWeight: "600",
-      color: "#334155",
+      color: COLORS.text,
       flexShrink: 1,
     },
     loanRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      gap: 8,
-      paddingBottom: 9,
+      gap: SPACING.sm,
+      paddingBottom: SPACING.md,
       borderBottomWidth: 1,
-      borderBottomColor: "#EEF1F6",
+      borderBottomColor: COLORS.border,
       flexWrap: "wrap",
     },
     loanLabel: {
       fontSize: moderateScale(13),
-      color: "#64748B",
+      color: COLORS.textSecondary,
       flexShrink: 1,
     },
     loanValue: {
       fontSize: moderateScale(14),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primaryLight,
       flexShrink: 1,
     },
     paymentRow: {
@@ -260,78 +268,96 @@ const createStyles = ({
       justifyContent: "space-between",
       alignItems: "center",
       paddingTop: 3,
-      gap: 8,
+      gap: SPACING.sm,
       flexWrap: "wrap",
     },
     paymentLabel: {
       fontSize: moderateScale(14),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
       flexShrink: 1,
     },
     paymentValue: {
       fontSize: moderateScale(isSmallPhone ? 17 : 19),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     optionsContainer: {
-      gap: 5,
+      gap: SPACING.sm,
     },
     option: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      paddingVertical: moderateScale(9),
-      paddingHorizontal: 10,
-      borderRadius: 10,
+      gap: SPACING.md,
+      paddingVertical: moderateScale(13),
+      paddingHorizontal: SPACING.md,
+      borderRadius: RADIUS.md,
       borderWidth: 1,
-      borderColor: "#EEF1F6",
+      borderColor: COLORS.border,
+      backgroundColor: COLORS.surface,
     },
     optionActive: {
-      backgroundColor: "#EEF2FA",
-      borderColor: "#C7D2EA",
+      backgroundColor: COLORS.surfaceSecondary,
+      borderColor: COLORS.primaryLight,
     },
     optionText: {
       flex: 1,
       fontSize: moderateScale(14),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     optionTextActive: {
-      color: "#233D8B",
+      color: COLORS.primary,
       fontWeight: "700",
     },
     label: {
       fontSize: moderateScale(13),
       fontWeight: "600",
-      color: "#64748B",
+      color: COLORS.textSecondary,
       marginTop: 3,
       marginBottom: -4,
     },
     input: {
-      backgroundColor: "#F1F4F9",
+      backgroundColor: COLORS.surface,
       borderWidth: 1,
-      borderColor: "#E2E8F0",
-      borderRadius: 11,
-      paddingHorizontal: 13,
-      paddingVertical: moderateScale(12),
+      borderColor: COLORS.border,
+      borderRadius: RADIUS.md,
+      paddingHorizontal: SPACING.lg,
+      paddingVertical: moderateScale(13),
       fontSize: moderateScale(15),
-      color: "#334155",
+      color: COLORS.text,
       width: "100%",
     },
     nextButton: {
-      backgroundColor: "#233D8B",
-      paddingVertical: moderateScale(15),
-      paddingHorizontal: 16,
-      borderRadius: 13,
+      backgroundColor: COLORS.primary,
+      paddingVertical: moderateScale(16),
+      paddingHorizontal: SPACING.lg,
+      borderRadius: RADIUS.md,
       alignItems: "center",
       justifyContent: "center",
       flexDirection: "row",
-      gap: 9,
-      marginTop: 3,
+      gap: SPACING.sm,
+      marginTop: SPACING.xs,
+      ...SHADOWS.button,
     },
     nextButtonText: {
-      color: "#FFFFFF",
+      color: COLORS.surface,
       fontSize: moderateScale(15),
       fontWeight: "700",
+    },
+    backButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.sm,
+      paddingVertical: moderateScale(14),
+      borderRadius: RADIUS.md,
+      borderWidth: 1.5,
+      borderColor: COLORS.primary,
+      backgroundColor: "transparent",
+    },
+    backButtonText: {
+      color: COLORS.primary,
+      fontSize: moderateScale(14),
+      fontWeight: "600",
     },
   });

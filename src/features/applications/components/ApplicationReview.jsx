@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 export default function ApplicationReview({
   profile,
@@ -134,63 +135,65 @@ const createStyles = ({
 }) =>
   StyleSheet.create({
     container: {
-      gap: sectionGap - 6,
-      paddingBottom: 20,
+      gap: sectionGap,
+      paddingBottom: SPACING.xl,
     },
     title: {
-      fontSize: moderateScale(isSmallPhone ? 20 : 22),
+      fontSize: moderateScale(isSmallPhone ? 20 : 23),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     subtitle: {
       fontSize: moderateScale(13),
-      color: "#64748B",
+      color: COLORS.textSecondary,
       marginTop: -8,
       marginBottom: 4,
     },
     card: {
-      backgroundColor: "#FFFFFF",
-      borderRadius: 18,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.xl,
       padding: cardPadding,
-      gap: 12,
+      gap: SPACING.md,
+      ...SHADOWS.card,
     },
     cardHeader: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 9,
+      gap: SPACING.md,
       marginBottom: 4,
     },
     sectionTitle: {
       fontSize: moderateScale(17),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     reviewRow: {
-      gap: 4,
-      paddingBottom: 9,
+      gap: SPACING.xs,
+      paddingBottom: SPACING.md,
       borderBottomWidth: 1,
-      borderBottomColor: "#EEF1F6",
+      borderBottomColor: COLORS.border,
     },
     reviewLabel: {
       fontSize: moderateScale(13),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     reviewValue: {
       fontSize: moderateScale(15),
       fontWeight: "600",
-      color: "#334155",
+      color: COLORS.text,
       flexShrink: 1,
     },
     loanCard: {
-      backgroundColor: "#233D8B",
-      borderRadius: 18,
+      backgroundColor: COLORS.primary,
+      borderRadius: RADIUS.xl,
       padding: cardPadding,
-      gap: 10,
+      gap: SPACING.md,
+      ...SHADOWS.card,
     },
     loanTitle: {
       fontSize: moderateScale(17),
       fontWeight: "700",
-      color: "#FFFFFF",
+      color: COLORS.surface,
     },
     loanLabel: {
       fontSize: moderateScale(13),
@@ -199,18 +202,18 @@ const createStyles = ({
     loanPayment: {
       fontSize: moderateScale(isSmallPhone ? 26 : 30),
       fontWeight: "800",
-      color: "#FFFFFF",
+      color: COLORS.surface,
     },
     divider: {
       height: 1,
       backgroundColor: "#6478AD",
-      marginVertical: 6,
+      marginVertical: SPACING.sm,
     },
     loanRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      gap: 8,
+      gap: SPACING.sm,
       flexWrap: "wrap",
     },
     loanText: {
@@ -221,24 +224,25 @@ const createStyles = ({
     loanValue: {
       fontSize: moderateScale(14),
       fontWeight: "700",
-      color: "#FFFFFF",
+      color: COLORS.surface,
       flexShrink: 1,
     },
     actions: {
-      gap: 12,
-      marginTop: 20,
+      gap: SPACING.md,
+      marginTop: SPACING.lg,
     },
     submitButton: {
-      backgroundColor: "#233D8B",
+      backgroundColor: COLORS.primary,
       paddingVertical: moderateScale(16),
-      borderRadius: 14,
+      borderRadius: RADIUS.md,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
-      gap: 10,
+      gap: SPACING.md,
+      ...SHADOWS.button,
     },
     submitButtonText: {
-      color: "#FFFFFF",
+      color: COLORS.surface,
       fontSize: moderateScale(15),
       fontWeight: "700",
     },
@@ -246,15 +250,15 @@ const createStyles = ({
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
-      gap: 8,
+      gap: SPACING.sm,
       paddingVertical: moderateScale(14),
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
       borderWidth: 1.5,
-      borderColor: "#233D8B",
+      borderColor: COLORS.primary,
       backgroundColor: "transparent",
     },
     backButtonText: {
-      color: "#233D8B",
+      color: COLORS.primary,
       fontSize: moderateScale(14),
       fontWeight: "600",
     },

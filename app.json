@@ -30,7 +30,8 @@
           "merchantIdentifier": "merchant.com.credihub",
           "enableGooglePay": false
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

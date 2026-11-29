@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 const formatMoney = (value) =>
   `${Number(value || 0).toLocaleString("bg-BG", {
@@ -10,6 +11,7 @@ const formatMoney = (value) =>
   })} €`;
 
 export default function PaymentSuccessScreen() {
+  const styles = createStyles();
   const router = useRouter();
   const { amount } = useLocalSearchParams();
 
@@ -42,64 +44,72 @@ export default function PaymentSuccessScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#BAC8E0",
-  },
-  content: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    gap: 18,
-  },
-  iconContainer: {
-    marginBottom: 10,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: "#233D8B",
-    textAlign: "center",
-  },
-  description: {
-    fontSize: 15,
-    color: "#64748B",
-    textAlign: "center",
-  },
-  card: {
-    width: "100%",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
-    padding: 24,
-    alignItems: "center",
-    gap: 10,
-    marginVertical: 12,
-  },
-  label: {
-    color: "#64748B",
-    fontSize: 14,
-  },
-  amount: {
-    fontSize: 30,
-    fontWeight: "800",
-    color: "#233D8B",
-  },
-  testLabel: {
-    color: "#64748B",
-    fontSize: 12,
-  },
-  button: {
-    width: "100%",
-    backgroundColor: "#233D8B",
-    padding: 17,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-    fontSize: 15,
-  },
-});
+const createStyles = () =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: COLORS.background,
+    },
+    content: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: SPACING.xxl,
+      gap: SPACING.lg,
+      width: "100%",
+      maxWidth: 560,
+      alignSelf: "center",
+    },
+    iconContainer: {
+      marginBottom: SPACING.sm,
+    },
+    title: {
+      fontSize: 26,
+      fontWeight: "800",
+      color: COLORS.primary,
+      textAlign: "center",
+    },
+    description: {
+      fontSize: 15,
+      color: COLORS.textSecondary,
+      textAlign: "center",
+    },
+    card: {
+      width: "100%",
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.xl,
+      padding: SPACING.xxl,
+      alignItems: "center",
+      gap: SPACING.md,
+      marginVertical: SPACING.md,
+      ...SHADOWS.card,
+    },
+    label: {
+      color: COLORS.textSecondary,
+      fontSize: 14,
+    },
+    amount: {
+      fontSize: 30,
+      fontWeight: "800",
+      color: COLORS.primary,
+    },
+    testLabel: {
+      color: COLORS.textSecondary,
+      fontSize: 12,
+    },
+    button: {
+      width: "100%",
+      backgroundColor: COLORS.primary,
+      padding: SPACING.lg,
+      borderRadius: RADIUS.md,
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 54,
+      ...SHADOWS.button,
+    },
+    buttonText: {
+      color: COLORS.surface,
+      fontWeight: "700",
+      fontSize: 15,
+    },
+  });

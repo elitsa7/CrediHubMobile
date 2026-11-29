@@ -1,32 +1,26 @@
-import { View, Text, StyleSheet, Image, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS } from "../../../constants/theme";
 
 export default function WelcomeCard() {
-  const { width, isSmallPhone, cardPadding, moderateScale } = useResponsive();
+  const { isSmallPhone, cardPadding, moderateScale } = useResponsive();
+  const router = useRouter();
 
   const styles = createStyles({
-    width,
     isSmallPhone,
     cardPadding,
     moderateScale,
   });
-  const router = useRouter();
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require("../../../../assets/images/welcome-finance.png")}
-        style={styles.illustration}
-        resizeMode="contain"
-      />
       <View style={styles.content}>
-        <View style={styles.topRow}>
-          <Text style={styles.brand}>CREDIHUB</Text>
-        </View>
+        <Text style={styles.brand}>CREDIHUB</Text>
 
         <Text style={styles.title}>Твоите цели.{"\n"}Нашата подкрепа.</Text>
+
         <Text style={styles.description}>
           Управлявай финансите си по-лесно. Направи следващата крачка към
           плановете си.
@@ -38,14 +32,16 @@ export default function WelcomeCard() {
         onPress={() => router.push("/calculator")}
       >
         <View style={styles.calculatorIcon}>
-          <Ionicons name="calculator" size={30} color="#17366F" />
+          <Ionicons name="calculator" size={24} color={COLORS.primary} />
         </View>
+
         <View style={styles.actionContent}>
           <Text style={styles.actionTitle}>Кредитен калкулатор</Text>
           <Text style={styles.actionSubtitle}>
             Пресметни месечната си вноска
           </Text>
         </View>
+
         <View style={styles.arrowButton}>
           <Ionicons
             name="arrow-forward-outline"
@@ -57,93 +53,82 @@ export default function WelcomeCard() {
     </View>
   );
 }
-const createStyles = ({ width, isSmallPhone, cardPadding, moderateScale }) =>
+
+const createStyles = ({ isSmallPhone, cardPadding, moderateScale }) =>
   StyleSheet.create({
     container: {
-      backgroundColor: "#10285C",
-      borderRadius: 26,
+      backgroundColor: COLORS.primary,
+      borderRadius: RADIUS.xl,
       padding: cardPadding,
-      marginTop: 20,
-      minHeight: isSmallPhone ? 310 : 330,
+      marginTop: SPACING.xl,
+      minHeight: isSmallPhone ? 270 : 290,
       justifyContent: "space-between",
       overflow: "hidden",
     },
     content: {
-      flex: 1,
-    },
-    topRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      width: "100%",
     },
     brand: {
       fontSize: 12,
       fontWeight: "800",
       color: "#BBD2FF",
-      letterSpacing: 2,
+      letterSpacing: 3,
     },
     title: {
-      fontSize: moderateScale(isSmallPhone ? 21 : 24),
+      fontSize: moderateScale(isSmallPhone ? 23 : 26),
       fontWeight: "800",
-      color: "#FFFFFF",
-      lineHeight: moderateScale(isSmallPhone ? 28 : 32),
-      marginTop: 15,
-      maxWidth: "85%",
+      color: COLORS.surface,
+      lineHeight: moderateScale(isSmallPhone ? 30 : 34),
+      marginTop: SPACING.lg,
+      maxWidth: "100%",
+      letterSpacing: 2,
     },
     description: {
-      fontSize: moderateScale(isSmallPhone ? 13 : 15),
+      fontSize: moderateScale(isSmallPhone ? 14 : 15),
       color: "#C6D7F5",
-      lineHeight: moderateScale(isSmallPhone ? 18 : 20),
-      marginTop: 15,
-      maxWidth: "72%",
+      lineHeight: moderateScale(21),
+      marginTop: SPACING.md,
+      maxWidth: "100%",
     },
     actionField: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: "#DCE8FF",
-      borderRadius: 18,
-      padding: 8,
-      marginTop: 20,
+      backgroundColor: COLORS.surfaceSecondary,
+      borderRadius: RADIUS.lg,
+      padding: SPACING.sm,
+      marginTop: SPACING.xl,
     },
     calculatorIcon: {
-      width: isSmallPhone ? 44 : 50,
-      height: isSmallPhone ? 44 : 50,
-      borderRadius: isSmallPhone ? 15 : 20,
-      backgroundColor: "#FFFFFF",
+      width: moderateScale(44),
+      height: moderateScale(44),
+      borderRadius: RADIUS.md,
+      backgroundColor: "#D6E3FF",
       justifyContent: "center",
       alignItems: "center",
     },
     actionContent: {
       flex: 1,
       justifyContent: "center",
-      marginLeft: 6,
+      alignItems: "center",
+      marginLeft: SPACING.sm,
     },
     actionTitle: {
-      fontSize: 14,
+      fontSize: 16,
       fontWeight: "800",
-      color: "#17366F",
-      textAlign: "center",
+      textAlign: "left",
+      color: COLORS.primary,
     },
     actionSubtitle: {
-      fontSize: 11,
-      color: "#45669F",
-      marginTop: 5,
-      textAlign: "center",
+      fontSize: 13,
+      color: COLORS.textSecondary,
+      marginTop: SPACING.xs,
     },
     arrowButton: {
       width: moderateScale(46),
       height: moderateScale(46),
-      borderRadius: moderateScale(23),
-      backgroundColor: "#17366F",
+      borderRadius: RADIUS.full,
+      backgroundColor: COLORS.primary,
       justifyContent: "center",
       alignItems: "center",
-    },
-    illustration: {
-      position: "absolute",
-      width: isSmallPhone ? 180 : 220,
-      height: isSmallPhone ? 155 : 190,
-      right: isSmallPhone ? -10 : -15,
-      bottom: 75,
-      opacity: 0.95,
     },
   });

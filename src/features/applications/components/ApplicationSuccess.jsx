@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 export default function ApplicationSuccess({ applicationId, result, onHome }) {
   const { isSmallPhone, cardPadding, moderateScale, sectionGap } =
@@ -86,6 +87,7 @@ export default function ApplicationSuccess({ applicationId, result, onHome }) {
     </View>
   );
 }
+
 const createStyles = ({
   isSmallPhone,
   cardPadding,
@@ -97,94 +99,96 @@ const createStyles = ({
       flex: 1,
       alignItems: "center",
       paddingTop: moderateScale(45),
-      paddingBottom: 30,
+      paddingBottom: SPACING.xxxl,
       paddingHorizontal: cardPadding,
       gap: sectionGap,
     },
     iconContainer: {
-      width: moderateScale(90),
-      height: moderateScale(90),
-      borderRadius: moderateScale(45),
+      width: moderateScale(96),
+      height: moderateScale(96),
+      borderRadius: RADIUS.full,
       alignItems: "center",
       justifyContent: "center",
     },
     title: {
       fontSize: moderateScale(isSmallPhone ? 21 : 24),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
       textAlign: "center",
     },
     subtitle: {
       fontSize: moderateScale(14),
       lineHeight: moderateScale(22),
-      color: "#475569",
+      color: COLORS.textSecondary,
       textAlign: "center",
-      paddingHorizontal: 12,
+      paddingHorizontal: SPACING.md,
     },
     card: {
       width: "100%",
-      backgroundColor: "#FFFFFF",
-      borderRadius: 18,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.xl,
       padding: cardPadding,
-      gap: 12,
-      marginTop: 10,
+      gap: SPACING.md,
+      marginTop: SPACING.sm,
+      ...SHADOWS.card,
     },
     label: {
       fontSize: moderateScale(13),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     applicationId: {
       fontSize: moderateScale(14),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     statusRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      gap: SPACING.sm,
       marginTop: 5,
       flexWrap: "wrap",
     },
     statusDot: {
       width: 9,
       height: 9,
-      borderRadius: 5,
+      borderRadius: RADIUS.full,
     },
     statusText: {
       fontSize: moderateScale(13),
       fontWeight: "600",
-      color: "#64748B",
+      color: COLORS.textSecondary,
       flexShrink: 1,
     },
     reasonContainer: {
       borderTopWidth: 1,
-      borderTopColor: "#E2E8F0",
-      paddingTop: 12,
-      gap: 5,
+      borderTopColor: COLORS.border,
+      paddingTop: SPACING.md,
+      gap: SPACING.sm,
     },
     reasonTitle: {
       fontSize: moderateScale(13),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     reasonText: {
       fontSize: moderateScale(13),
       lineHeight: moderateScale(20),
-      color: "#475569",
+      color: COLORS.textSecondary,
     },
     button: {
       width: "100%",
-      backgroundColor: "#233D8B",
+      backgroundColor: COLORS.primary,
       paddingVertical: moderateScale(16),
-      borderRadius: 14,
+      borderRadius: RADIUS.md,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
-      gap: 10,
-      marginTop: 8,
+      gap: SPACING.md,
+      marginTop: SPACING.sm,
+      ...SHADOWS.button,
     },
     buttonText: {
-      color: "#FFFFFF",
+      color: COLORS.surface,
       fontSize: moderateScale(15),
       fontWeight: "700",
     },

@@ -10,8 +10,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useResponsive } from "../../../utils/responsive";
 import { useLoanDetails } from "../hooks/useLoanDetails";
+import { useResponsive } from "../../../utils/responsive";
+import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
 
 const formatMoney = (value) =>
   `${Number(value || 0).toLocaleString("bg-BG", {
@@ -28,7 +29,6 @@ const formatDate = (date) => {
 
 const statusLabels = {
   pending: "Предстояща",
-  partially_paid: "Частично платена",
   paid: "Платена",
   overdue: "Просрочена",
 };
@@ -38,17 +38,11 @@ export default function LoanDetailsScreen({ loanId }) {
   const { loan, isLoading, error } = useLoanDetails(loanId);
   const [showAllInstallments, setShowAllInstallments] = useState(false);
 
-  const {
-    horizontalPadding,
-    contentMaxWidth,
-    cardPadding,
-    moderateScale,
-    sectionGap,
-  } = useResponsive();
+  const { horizontalPadding, cardPadding, moderateScale, sectionGap } =
+    useResponsive();
 
   const styles = createStyles({
     horizontalPadding,
-    contentMaxWidth,
     cardPadding,
     moderateScale,
     sectionGap,
@@ -56,7 +50,7 @@ export default function LoanDetailsScreen({ loanId }) {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#233D8B" />
           <Text>Зареждане на кредита...</Text>
@@ -67,7 +61,7 @@ export default function LoanDetailsScreen({ loanId }) {
 
   if (error || !loan) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.center}>
           <Ionicons name="alert-circle-outline" size={42} color="#DC2626" />
           <Text style={styles.errorText}>
@@ -85,10 +79,9 @@ export default function LoanDetailsScreen({ loanId }) {
     0,
   );
 
-  const totalPaid = installments.reduce(
-    (sum, item) => sum + Number(item.paid_amount || 0),
-    0,
-  );
+  const totalPaid = installments
+    .filter((item) => item.status === "paid")
+    .reduce((sum, item) => sum + Number(item.total_amount || 0), 0);
 
   const remainingAmount = Math.max(0, totalDebt - totalPaid);
 
@@ -112,16 +105,22 @@ export default function LoanDetailsScreen({ loanId }) {
       : [];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView
+        style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.header}>
-          <Text style={styles.title}>Детайли за кредита</Text>
-          <Text style={styles.subtitle}>
-            {loan.name || "Потребителски кредит"}
-          </Text>
+          <Pressable style={styles.backButton} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={30} color={COLORS.primary} />
+          </Pressable>
+          <View style={styles.headerText}>
+            <Text style={styles.title}>Детайли за кредита</Text>
+            <Text style={styles.subtitle}>
+              {loan.name || "Потребителски кредит"}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.loanCard}>
@@ -208,11 +207,15 @@ export default function LoanDetailsScreen({ loanId }) {
                       Падеж: {formatDate(item.due_date)}
                     </Text>
 
-                    {item.status === "partially_paid" && (
-                      <Text style={styles.installmentDate}>
-                        Платено: {formatMoney(item.paid_amount)}
-                      </Text>
-                    )}
+                    <Text
+                      style={[
+                        styles.status,
+                        item.status === "paid" && styles.paidStatus,
+                        item.status === "overdue" && styles.overdueStatus,
+                      ]}
+                    >
+                      {statusLabels[item.status] || item.status}
+                    </Text>
                   </View>
 
                   <View style={styles.installmentRight}>
@@ -220,41 +223,22 @@ export default function LoanDetailsScreen({ loanId }) {
                       {formatMoney(item.total_amount)}
                     </Text>
 
-                    <Text
-                      style={[
-                        styles.status,
-                        item.status === "paid" && styles.paidStatus,
-                        item.status === "overdue" && styles.overdueStatus,
-                        item.status === "partially_paid" &&
-                          styles.partialStatus,
-                      ]}
-                    >
-                      {statusLabels[item.status] || item.status}
-                    </Text>
-
-                    {item.status !== "paid" &&
-                      Number(item.total_amount) >
-                        Number(item.paid_amount || 0) && (
-                        <Pressable
-                          style={styles.payButton}
-                          onPress={() =>
-                            router.push({
-                              pathname: "/payments/[installmentId]",
-                              params: {
-                                installmentId: item.id,
-                                amount: String(
-                                  Number(item.total_amount) -
-                                    Number(item.paid_amount || 0),
-                                ),
-                              },
-                            })
-                          }
-                        >
-                          <Text style={styles.payButtonText}>
-                            Плати вноската
-                          </Text>
-                        </Pressable>
-                      )}
+                    {item.status !== "paid" && (
+                      <Pressable
+                        style={styles.payButton}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/payments/[installmentId]",
+                            params: {
+                              installmentId: item.id,
+                              amount: String(Number(item.total_amount)),
+                            },
+                          })
+                        }
+                      >
+                        <Text style={styles.payButtonText}>Плати вноската</Text>
+                      </Pressable>
+                    )}
                   </View>
                 </View>
               ))}
@@ -289,7 +273,6 @@ export default function LoanDetailsScreen({ loanId }) {
 
 const createStyles = ({
   horizontalPadding,
-  contentMaxWidth,
   cardPadding,
   moderateScale,
   sectionGap,
@@ -297,229 +280,245 @@ const createStyles = ({
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: "#BAC8E0",
+      width: "100%",
+      backgroundColor: COLORS.background,
+    },
+    scrollView: {
+      flex: 1,
+      width: "100%",
     },
     scrollContent: {
-      flexGrow: 1,
       width: "100%",
-      maxWidth: contentMaxWidth,
-      alignSelf: "center",
       paddingHorizontal: horizontalPadding,
-      paddingTop: moderateScale(20),
-      paddingBottom: 30,
-      gap: sectionGap,
+      paddingTop: moderateScale(SPACING.md),
+      paddingBottom: 0,
+      gap: SPACING.md,
     },
     header: {
-      gap: 6,
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: SPACING.md,
+    },
+    backButton: {
+      width: 30,
+      height: 60,
+      alignItems: "center",
+      justifyContent: "center",
+      ...SHADOWS.card,
+    },
+    headerText: {
+      flex: 1,
+      gap: SPACING.xs,
     },
     title: {
       fontSize: moderateScale(27),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     subtitle: {
       fontSize: moderateScale(16),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     loanCard: {
-      backgroundColor: "#233D8B",
-      borderRadius: 20,
-      padding: cardPadding,
-      gap: 12,
+      backgroundColor: COLORS.primary,
+      borderRadius: RADIUS.xl,
+      padding: SPACING.xxl,
+      gap: SPACING.lg,
+      ...SHADOWS.card,
     },
     card: {
-      backgroundColor: "#FFFFFF",
-      borderRadius: 20,
-      padding: cardPadding,
-      gap: 16,
+      backgroundColor: COLORS.surface,
+      borderRadius: RADIUS.lg,
+      padding: SPACING.lg,
+      gap: SPACING.lg,
+      ...SHADOWS.card,
     },
     cardLabel: {
       fontSize: moderateScale(13),
-      color: "#64748B",
+      color: COLORS.textSecondary,
+      fontWeight: "500",
     },
     amount: {
       fontSize: moderateScale(29),
       fontWeight: "800",
-      color: "#FFFFFF",
+      color: COLORS.surface,
     },
     loanDetails: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: 24,
-      marginTop: 8,
+      gap: SPACING.xl,
+      marginTop: SPACING.sm,
     },
     detailItem: {
       flex: 1,
       minWidth: 110,
-      gap: 5,
+      gap: SPACING.xs,
     },
     detailValue: {
       fontSize: moderateScale(16),
       fontWeight: "700",
-      color: "#FFFFFF",
+      color: COLORS.surface,
     },
     sectionTitle: {
       fontSize: moderateScale(18),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     amountRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
       flexWrap: "wrap",
-      gap: 8,
+      gap: SPACING.sm,
     },
     paidAmount: {
       fontSize: moderateScale(15),
       fontWeight: "700",
-      color: "#176B45",
+      color: COLORS.success,
     },
     progressBackground: {
       height: 10,
-      backgroundColor: "#E8EDF5",
-      borderRadius: 10,
+      backgroundColor: COLORS.surfaceSecondary,
+      borderRadius: RADIUS.full,
       overflow: "hidden",
     },
     progressFill: {
       height: "100%",
-      backgroundColor: "#3159A5",
-      borderRadius: 10,
+      backgroundColor: COLORS.accent,
+      borderRadius: RADIUS.full,
     },
     progressText: {
       fontSize: moderateScale(12),
-      color: "#64748B",
+      color: COLORS.textSecondary,
       textAlign: "right",
     },
     remainingBox: {
-      backgroundColor: "#F5F7FB",
-      borderRadius: 12,
-      padding: 14,
-      gap: 5,
+      backgroundColor: COLORS.surfaceSecondary,
+      borderRadius: RADIUS.md,
+      padding: SPACING.md,
+      gap: SPACING.xs,
     },
     remainingAmount: {
       fontSize: moderateScale(21),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     statsRow: {
       flexDirection: "row",
-      gap: 12,
+      gap: SPACING.sm,
     },
     statBox: {
       flex: 1,
       minWidth: 0,
-      backgroundColor: "#F5F7FB",
-      borderRadius: 12,
-      padding: 12,
-      gap: 5,
+      backgroundColor: COLORS.surfaceSecondary,
+      borderRadius: RADIUS.md,
+      padding: SPACING.md,
+      gap: SPACING.xs,
     },
     statNumber: {
       fontSize: moderateScale(22),
       fontWeight: "800",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     statLabel: {
       fontSize: moderateScale(11),
-      color: "#64748B",
+      color: COLORS.textSecondary,
       flexShrink: 1,
     },
     nextLabel: {
       fontSize: moderateScale(13),
       fontWeight: "700",
-      color: "#64748B",
+      color: COLORS.textSecondary,
+      marginTop: -SPACING.sm,
     },
     installmentRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      paddingVertical: 12,
+      paddingVertical: SPACING.sm,
       borderBottomWidth: 1,
-      borderBottomColor: "#E9EDF4",
-      gap: 10,
+      borderBottomColor: COLORS.border,
+      gap: SPACING.sm,
     },
     installmentInfo: {
       flex: 1,
       minWidth: 0,
-      gap: 5,
+      gap: SPACING.xs,
     },
     installmentTitle: {
       fontSize: moderateScale(14),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     installmentDate: {
       fontSize: moderateScale(11),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     installmentRight: {
       alignItems: "flex-end",
-      gap: 5,
+      gap: SPACING.md,
     },
     installmentAmount: {
       fontSize: moderateScale(14),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primary,
     },
     status: {
       fontSize: moderateScale(10),
       fontWeight: "700",
       color: "#92400E",
       backgroundColor: "#FEF3C7",
-      paddingHorizontal: 9,
-      paddingVertical: 5,
-      borderRadius: 8,
+      paddingHorizontal: SPACING.sm,
+      paddingVertical: 3,
+      borderRadius: RADIUS.sm,
       overflow: "hidden",
+      alignSelf: "flex-start",
     },
     paidStatus: {
-      color: "#176B45",
+      color: COLORS.success,
       backgroundColor: "#DCFCE7",
     },
     overdueStatus: {
-      color: "#B91C1C",
+      color: COLORS.danger,
       backgroundColor: "#FEE2E2",
-    },
-    partialStatus: {
-      color: "#1D4ED8",
-      backgroundColor: "#DBEAFE",
     },
     scheduleButton: {
       flexDirection: "row",
       justifyContent: "center",
       alignItems: "center",
-      gap: 8,
-      paddingVertical: 12,
+      gap: SPACING.sm,
+      paddingVertical: SPACING.sm,
     },
     scheduleButtonText: {
       fontSize: moderateScale(13),
       fontWeight: "700",
-      color: "#233D8B",
+      color: COLORS.primaryLight,
     },
     emptyText: {
       fontSize: moderateScale(13),
-      color: "#64748B",
+      color: COLORS.textSecondary,
     },
     center: {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
       padding: horizontalPadding,
-      gap: 12,
+      gap: SPACING.md,
     },
     errorText: {
       fontSize: moderateScale(14),
-      color: "#DC2626",
+      color: COLORS.danger,
       textAlign: "center",
     },
     payButton: {
-      backgroundColor: "#233D8B",
-      paddingHorizontal: 12,
-      paddingVertical: 9,
-      borderRadius: 9,
-      marginTop: 5,
+      backgroundColor: COLORS.primary,
+      paddingHorizontal: SPACING.md,
+      paddingVertical: SPACING.sm,
+      borderRadius: RADIUS.md,
+      marginTop: SPACING.xs,
     },
     payButtonText: {
-      color: "#FFFFFF",
+      color: COLORS.surface,
       fontSize: moderateScale(11),
       fontWeight: "700",
     },
