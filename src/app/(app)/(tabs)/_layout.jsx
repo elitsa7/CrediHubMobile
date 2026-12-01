@@ -1,11 +1,14 @@
 import { View } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "../../../utils/responsive";
 import { COLORS, RADIUS } from "../../../constants/theme";
 
 export default function TabsLayout() {
   const { isSmallPhone, moderateScale } = useResponsive();
+  const insets = useSafeAreaInsets();
+  const baseHeight = moderateScale(isSmallPhone ? 70 : 76);
 
   const renderIcon = (name) => {
     const TabIcon = ({ focused }) => (
@@ -42,9 +45,9 @@ export default function TabsLayout() {
 
         tabBarStyle: {
           backgroundColor: COLORS.primary,
-          height: moderateScale(isSmallPhone ? 70 : 76),
+          height: baseHeight + insets.bottom,
           paddingTop: moderateScale(7),
-          paddingBottom: moderateScale(8),
+          paddingBottom: insets.bottom + moderateScale(8),
           borderTopWidth: 0,
           elevation: 12,
         },

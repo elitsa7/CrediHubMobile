@@ -31,7 +31,15 @@
           "enableGooglePay": false
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Позволи на CrediHub да използва Face ID за защитен достъп."
+        }
+      ],
+      "expo-status-bar"
     ]
   }
 }

@@ -9,6 +9,7 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Image,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -158,8 +159,11 @@ export default function RegisterScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.container}>
-          <Text style={styles.title}>CrediHub</Text>
-
+          <Image
+            source={require("../../../../assets/images/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={styles.subtitle}>Създай своя профил</Text>
 
           <TextInput
@@ -250,13 +254,11 @@ const createStyles = ({
       width: "100%",
       alignSelf: "center",
     },
-    title: {
-      fontSize: moderateScale(isSmallPhone ? 32 : 36),
-      fontWeight: "800",
-      color: COLORS.primary,
-      textAlign: "center",
+    logo: {
+      width: moderateScale(250),
+      height: moderateScale(110),
+      alignSelf: "center",
       marginBottom: SPACING.sm,
-      letterSpacing: -1,
     },
     subtitle: {
       fontSize: moderateScale(isSmallPhone ? 16 : 18),

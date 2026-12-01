@@ -4,12 +4,16 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Image,
+  Pressable,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
 } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
+import * as SecureStore from "expo-secure-store";
+import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../../lib/supabase";
 import { useResponsive } from "../../../utils/responsive";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
@@ -29,6 +33,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   const handleLogin = async () => {
@@ -49,7 +54,7 @@ export default function LoginScreen() {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -59,6 +64,10 @@ export default function LoginScreen() {
         setErrorMessage("Имейлът или паролата са неправилни.");
         return;
       }
+      await SecureStore.setItemAsync(
+        "credihub_last_password_auth",
+        String(Date.now()),
+      );
       console.info("[AUTH] Login successful");
     } catch (error) {
       console.error("[AUTH] Unexpected login error:", error);
@@ -80,8 +89,11 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.container}>
-          <Text style={styles.title}>CrediHub</Text>
-
+          <Image
+            source={require("../../../../assets/images/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={styles.subtitle}>Добре дошли отново!</Text>
 
           <TextInput
@@ -95,15 +107,30 @@ export default function LoginScreen() {
             autoCorrect={false}
           />
 
-          <TextInput
-            style={styles.input}
-            placeholder="Парола:"
-            placeholderTextColor="#BDBDBD"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
-          />
+          <View style={styles.passwordInputContainer}>
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="Парола:"
+              placeholderTextColor="#BDBDBD"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+
+            <Pressable
+              onPress={() => setShowPassword(!showPassword)}
+              style={styles.eyeButton}
+              hitSlop={8}
+            >
+              <Ionicons
+                name={showPassword ? "eye-off-outline" : "eye-outline"}
+                size={22}
+                color="#71809B"
+              />
+            </Pressable>
+          </View>
 
           {errorMessage ? (
             <Text style={styles.errorText}>{errorMessage}</Text>
@@ -156,13 +183,11 @@ const createStyles = ({
       width: "100%",
       alignSelf: "center",
     },
-    title: {
-      fontSize: moderateScale(isSmallPhone ? 32 : 36),
-      fontWeight: "800",
-      color: COLORS.primary,
-      textAlign: "center",
+    logo: {
+      width: moderateScale(250),
+      height: moderateScale(110),
+      alignSelf: "center",
       marginBottom: SPACING.sm,
-      letterSpacing: -1,
     },
     subtitle: {
       fontSize: moderateScale(isSmallPhone ? 16 : 18),
@@ -216,6 +241,28 @@ const createStyles = ({
       fontSize: moderateScale(14),
       fontWeight: "800",
       textDecorationLine: "underline",
+    },
+    passwordInputContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: COLORS.surface,
+      borderWidth: 1,
+      borderColor: COLORS.border,
+      borderRadius: RADIUS.md,
+      marginBottom: SPACING.md,
+    },
+    passwordInput: {
+      flex: 1,
+      minWidth: 0,
+      paddingHorizontal: SPACING.lg,
+      paddingVertical: SPACING.lg,
+      fontSize: moderateScale(15),
+      color: COLORS.primary,
+      minHeight: 52,
+    },
+    eyeButton: {
+      paddingHorizontal: SPACING.lg,
+      paddingVertical: SPACING.md,
     },
     loginContainer: {
       flexDirection: "row",

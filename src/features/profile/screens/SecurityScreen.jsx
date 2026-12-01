@@ -10,15 +10,15 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../auth/context/AuthContext";
 import { supabase } from "../../../lib/supabase";
 import { useState } from "react";
-import { useResponsive } from "../../../utils/responsive";
 import { Ionicons } from "@expo/vector-icons";
+import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
+import { useResponsive } from "../../../utils/responsive";
 
 export default function SecurityScreen() {
   const {
@@ -37,7 +37,9 @@ export default function SecurityScreen() {
     sectionGap,
   });
 
-  const { user } = useAuth();
+  const { user, biometricEnabled, enableBiometric, disableBiometric } =
+    useAuth();
+
   const router = useRouter();
 
   const [newEmail, setNewEmail] = useState("");
@@ -52,6 +54,28 @@ export default function SecurityScreen() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const handleBiometricToggle = async () => {
+    if (biometricEnabled) {
+      const result = await disableBiometric();
+
+      if (result.success) {
+        Alert.alert("Успех", "Face ID е изключен.");
+      } else {
+        Alert.alert("Грешка", result.message);
+      }
+
+      return;
+    }
+
+    const result = await enableBiometric();
+
+    if (result.success) {
+      Alert.alert("Успех", "Face ID е активиран.");
+    } else {
+      Alert.alert("Face ID", result.message);
+    }
+  };
 
   const handleUpdateEmail = async () => {
     const trimmedEmail = newEmail.trim();
@@ -90,9 +114,11 @@ export default function SecurityScreen() {
       setNewEmail("");
     } catch (error) {
       console.error("[SECURITY] Email update failed:", error.message);
+
       const message = error.message.includes("For security purposes")
         ? "Изпратена е скорошна заявка. Моля, изчакай малко и опитай отново."
         : error.message;
+
       Alert.alert("Грешка", message);
     } finally {
       setIsUpdatingEmail(false);
@@ -164,6 +190,11 @@ export default function SecurityScreen() {
 
       if (updateError) throw updateError;
 
+      await SecureStore.setItemAsync(
+        "credihub_last_password_auth",
+        String(Date.now()),
+      );
+
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -221,6 +252,34 @@ export default function SecurityScreen() {
                 <Text style={styles.infoDescription}>
                   Поддържай данните си актуални и използвай сигурна парола.
                 </Text>
+              </View>
+            </View>
+
+            <Text style={styles.sectionHeading}>БИОМЕТРИЧНА ЗАЩИТА</Text>
+
+            <View style={styles.settingsCard}>
+              <View style={styles.settingRow}>
+                <View style={styles.settingIcon}>
+                  <Ionicons name="scan-outline" size={24} color="#233D8B" />
+                </View>
+
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingTitle}>Face ID</Text>
+                  <Text style={styles.settingValue}>
+                    {biometricEnabled
+                      ? "Активно – отключване с Face ID"
+                      : "Използвай Face ID за достъп"}
+                  </Text>
+                </View>
+
+                <Pressable
+                  style={styles.actionButton}
+                  onPress={handleBiometricToggle}
+                >
+                  <Text style={styles.actionText}>
+                    {biometricEnabled ? "Изключи" : "Включи"}
+                  </Text>
+                </Pressable>
               </View>
             </View>
 
@@ -348,6 +407,7 @@ export default function SecurityScreen() {
                   </View>
 
                   <Text style={styles.label}>Нова парола</Text>
+
                   <View style={styles.passwordInputContainer}>
                     <TextInput
                       style={styles.passwordInput}
@@ -373,6 +433,7 @@ export default function SecurityScreen() {
                       />
                     </Pressable>
                   </View>
+
                   <Text style={styles.label}>Повтори новата парола</Text>
 
                   <View style={styles.passwordInputContainer}>
