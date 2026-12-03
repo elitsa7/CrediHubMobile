@@ -2,7 +2,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   ActivityIndicator,
   Pressable,
   Alert,
@@ -41,6 +40,7 @@ export default function ProfileScreen() {
   const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
   const router = useRouter();
+
   useFocusEffect(
     useCallback(() => {
       let isActive = true;

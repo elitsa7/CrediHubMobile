@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Slider from "@react-native-community/slider";
 import { useState } from "react";
@@ -10,11 +10,17 @@ import { calculateLoan } from "../utils/calculateLoan";
 import { LOAN_CONFIG } from "../../../config/loanConfig";
 
 export default function CalculatorScreen() {
-  const { isSmallPhone, horizontalPadding, cardPadding, moderateScale } =
-    useResponsive();
+  const {
+    isSmallPhone,
+    isCompactHeight,
+    horizontalPadding,
+    cardPadding,
+    moderateScale,
+  } = useResponsive();
 
   const styles = createStyles({
     isSmallPhone,
+    isCompactHeight,
     horizontalPadding,
     cardPadding,
     moderateScale,
@@ -229,6 +235,7 @@ export default function CalculatorScreen() {
 
 const createStyles = ({
   isSmallPhone,
+  isCompactHeight,
   horizontalPadding,
   cardPadding,
   moderateScale,
@@ -241,13 +248,13 @@ const createStyles = ({
     mainContent: {
       flex: 1,
       justifyContent: "flex-start",
-      gap: moderateScale(SPACING.md),
+      gap: isCompactHeight ? 0 : moderateScale(SPACING.md),
       paddingHorizontal: horizontalPadding,
     },
     header: {
       width: "100%",
-      marginTop: SPACING.xl,
-      marginBottom: SPACING.lg,
+      marginTop: SPACING.sm,
+      marginBottom: SPACING.md,
     },
     headerText: {
       alignItems: "center",
@@ -269,7 +276,7 @@ const createStyles = ({
       backgroundColor: COLORS.primary,
       padding: cardPadding,
       borderRadius: RADIUS.xl,
-      marginBottom: SPACING.md,
+      marginBottom: SPACING.sm,
       gap: SPACING.md,
       ...SHADOWS.card,
     },
@@ -381,7 +388,7 @@ const createStyles = ({
       backgroundColor: COLORS.surface,
       borderRadius: RADIUS.xl,
       padding: cardPadding,
-      gap: moderateScale(SPACING.lg),
+      gap: moderateScale(SPACING.sm),
       ...SHADOWS.card,
     },
     sliderSection: {

@@ -93,7 +93,7 @@ export default function FinanceSummary({ loans = [], isLoading, error }) {
 const createStyles = ({ isSmallPhone, isTablet, cardPadding, moderateScale }) =>
   StyleSheet.create({
     container: {
-      marginTop: moderateScale(28),
+      marginTop: isSmallPhone ? SPACING.sm : SPACING.lg,
     },
     cardsContainer: {
       flexDirection: isSmallPhone ? "column" : "row",

@@ -131,7 +131,7 @@ const createStyles = ({
       backgroundColor: COLORS.surface,
       borderRadius: RADIUS.lg,
       padding: cardPadding,
-      marginTop: sectionGap,
+      marginTop: isSmallPhone ? SPACING.sm : SPACING.lg,
       ...SHADOWS.card,
     },
     center: {

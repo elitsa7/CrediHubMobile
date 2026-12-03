@@ -4,6 +4,7 @@ import { StripeProvider } from "@stripe/stripe-react-native";
 import { AuthProvider, useAuth } from "../features/auth/context/AuthContext";
 import BiometricLockScreen from "../features/auth/components/BiometricLockScreen";
 import { COLORS } from "../constants/theme";
+import { StatusBar } from "expo-status-bar";
 
 function AppContent() {
   const {
@@ -25,6 +26,11 @@ function AppContent() {
 
   return (
     <View style={styles.container}>
+      <StatusBar
+        style="dark"
+        backgroundColor={COLORS.background}
+        translucent={false}
+      />
       <Stack screenOptions={{ headerShown: false }} />
 
       {showLoading ? (

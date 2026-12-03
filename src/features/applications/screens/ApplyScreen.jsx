@@ -1,7 +1,6 @@
 import {
   View,
   Text,
-  Pressable,
   ScrollView,
   StyleSheet,
   KeyboardAvoidingView,
@@ -11,11 +10,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState, useEffect } from "react";
-import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { supabase } from "../../../lib/supabase";
 import { useResponsive } from "../../../utils/responsive";
-import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
+import { COLORS, SPACING, RADIUS } from "../../../constants/theme";
 
 import { useAuth } from "../../auth/context/AuthContext";
 import ApplicationReview from "../components/ApplicationReview";
@@ -186,6 +184,7 @@ export default function ApplyScreen() {
 
       if (updateError) throw updateError;
 
+      let notificationData = null;
       if (result.status === "approved") {
         const { data: newLoan, error: loanError } = await supabase
           .from("loans")
@@ -235,8 +234,60 @@ export default function ApplyScreen() {
 
           return;
         }
+
+        notificationData = {
+          user_id: user.id,
+          title: "Одобрен кредит",
+          body: "Вашето заявление за кредит е одобрено.",
+          type: "loan_approved",
+          data: {
+            screen: "loan-details",
+            loanId: newLoan.id,
+          },
+          event_key: `loan-approved-${data.id}`,
+        };
+      } else {
+        notificationData = {
+          user_id: user.id,
+          title: "Неодобрено заявление",
+          body: "Заявлението Ви за кредит не беше одобрено.",
+          type: "loan_rejected",
+          data: {
+            screen: "calculator",
+            applicationId: data.id,
+          },
+          event_key: `loan-rejected-${data.id}`,
+        };
       }
 
+      const { error: notificationError } = await supabase
+        .from("notifications")
+        .insert(notificationData);
+
+      if (notificationError) {
+        if (notificationError.code !== "23505") {
+          console.error(
+            "[NOTIFICATIONS] Creation failed:",
+            notificationError.message,
+          );
+        }
+      } else {
+        const { error: pushError } = await supabase.functions.invoke(
+          "send-push-notification",
+          {
+            body: {
+              user_id: notificationData.user_id,
+              title: notificationData.title,
+              body: notificationData.body,
+              data: notificationData.data,
+            },
+          },
+        );
+
+        if (pushError) {
+          console.error("[PUSH] Sending failed:", pushError.message);
+        }
+      }
       setApplicationId(data.id);
       setApplicationResult(result);
       setStep(3);
@@ -277,6 +328,7 @@ export default function ApplyScreen() {
       loadProfile();
     }
   }, [user?.id, user?.email]);
+
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <KeyboardAvoidingView
@@ -313,6 +365,7 @@ export default function ApplyScreen() {
                     loanPurpose={loanPurpose}
                     setLoanPurpose={setLoanPurpose}
                     onNext={handleNext}
+                    onBack={() => router.back()}
                   />
                 )}
 

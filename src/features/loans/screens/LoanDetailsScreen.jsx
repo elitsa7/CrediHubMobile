@@ -116,8 +116,7 @@ export default function LoanDetailsScreen({ loanId }) {
             <Ionicons name="arrow-back" size={30} color={COLORS.primary} />
           </Pressable>
           <View style={styles.headerText}>
-            <Text style={styles.title}>Детайли за кредита</Text>
-            <Text style={styles.subtitle}>
+            <Text style={styles.title}>
               {loan.name || "Потребителски кредит"}
             </Text>
           </View>
@@ -296,28 +295,24 @@ const createStyles = ({
     },
     header: {
       flexDirection: "row",
-      alignItems: "flex-start",
-      gap: SPACING.md,
+      alignItems: "center",
+      gap: SPACING.sm,
     },
     backButton: {
       width: 30,
-      height: 60,
+      height: 44,
       alignItems: "center",
       justifyContent: "center",
-      ...SHADOWS.card,
     },
     headerText: {
       flex: 1,
+      justifyContent: "center",
       gap: SPACING.xs,
     },
     title: {
       fontSize: moderateScale(27),
       fontWeight: "800",
       color: COLORS.primary,
-    },
-    subtitle: {
-      fontSize: moderateScale(16),
-      color: COLORS.textSecondary,
     },
     loanCard: {
       backgroundColor: COLORS.primary,

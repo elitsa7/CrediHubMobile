@@ -14,6 +14,7 @@ import { useAuth } from "../../auth/context/AuthContext";
 import { supabase } from "../../../lib/supabase";
 import { useResponsive } from "../../../utils/responsive";
 import { useState, useEffect } from "react";
+import * as FileSystem from "expo-file-system/legacy";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -105,21 +106,23 @@ export default function EditProfileScreen() {
 
     const filePath = `${user.id}/avatar-${Date.now()}.jpg`;
 
-    const response = await fetch(selectedAvatarUri);
-    const arrayBuffer = await response.arrayBuffer();
+    const base64 = await FileSystem.readAsStringAsync(selectedAvatarUri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
 
-    const { error: uploadError } = await supabase.storage
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+
+    const { error } = await supabase.storage
       .from("avatars")
-      .upload(filePath, arrayBuffer, {
+      .upload(filePath, bytes, {
         contentType: "image/jpeg",
-        upsert: false,
       });
 
-    if (uploadError) throw uploadError;
+    if (error) throw error;
 
-    const { data } = supabase.storage.from("avatars").getPublicUrl(filePath);
-
-    return data.publicUrl;
+    return supabase.storage.from("avatars").getPublicUrl(filePath).data
+      .publicUrl;
   };
 
   const handleSave = async () => {

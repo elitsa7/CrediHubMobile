@@ -3,6 +3,10 @@ import { AppState } from "react-native";
 import { supabase } from "../../../lib/supabase";
 import * as SecureStore from "expo-secure-store";
 import * as LocalAuthentication from "expo-local-authentication";
+import {
+  registerPushNotifications,
+  deactivatePushNotifications,
+} from "../../notifications/services/pushNotificationService";
 
 const AuthContext = createContext(null);
 const BIOMETRIC_KEY = "credihub_biometric_enabled";
@@ -112,6 +116,20 @@ export function AuthProvider({ children }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (isLoading || !session?.user?.id) return;
+
+    const registerDevice = async () => {
+      const result = await registerPushNotifications(session.user.id);
+
+      if (!result.success) {
+        console.warn("[PUSH] Registration:", result.message);
+      }
+    };
+
+    registerDevice();
+  }, [isLoading, session?.user?.id]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
@@ -341,6 +359,16 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     console.info("[AUTH] Logging out...");
 
+    const userId = session?.user?.id;
+
+    if (userId) {
+      const pushResult = await deactivatePushNotifications(userId);
+
+      if (!pushResult.success) {
+        console.warn("[PUSH] Deactivation failed:", pushResult.message);
+      }
+    }
+
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -349,7 +377,6 @@ export function AuthProvider({ children }) {
     }
 
     await SecureStore.deleteItemAsync(BIOMETRIC_KEY);
-
     await SecureStore.deleteItemAsync(LAST_PASSWORD_AUTH_KEY);
 
     setRequiresPassword(false);
