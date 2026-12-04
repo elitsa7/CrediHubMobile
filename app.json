@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.eli4ka753.credihubmobile"
     },
     "android": {
-      "package": "com.eli4ka753.CrediHubMobile",
+      "package": "com.eli4ka753.credihubmobile",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#F4F7FC",
         "foregroundImage": "./assets/android-icon-foreground.png",
