@@ -9,7 +9,6 @@ const PUSH_TOKEN_KEY = "credihub_expo_push_token";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
     shouldShowBanner: true,

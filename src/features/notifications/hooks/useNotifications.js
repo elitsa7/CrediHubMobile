@@ -93,8 +93,16 @@ export function useNotifications() {
         },
       )
       .subscribe((status, error) => {
-        if (status === "CHANNEL_ERROR") {
-          console.error("[NOTIFICATIONS] Realtime error:", error);
+        if (status === "SUBSCRIBED") {
+          console.info("[NOTIFICATIONS] Realtime connected");
+          return;
+        }
+
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.warn(
+            `[NOTIFICATIONS] Realtime connection issue: ${status}`,
+            error?.message ?? "",
+          );
         }
       });
 
@@ -109,11 +117,12 @@ export function useNotifications() {
   }, [fetchNotifications]);
 
   const markAsRead = useCallback(async (notificationId) => {
+    const readAt = new Date().toISOString();
     const { error } = await supabase
       .from("notifications")
       .update({
         is_read: true,
-        read_at: new Date().toISOString(),
+        read_at: readAt,
       })
       .eq("id", notificationId);
 
@@ -128,7 +137,7 @@ export function useNotifications() {
           ? {
               ...notification,
               is_read: true,
-              read_at: new Date().toISOString(),
+              read_at: readAt,
             }
           : notification,
       ),

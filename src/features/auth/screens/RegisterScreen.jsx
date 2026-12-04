@@ -88,6 +88,7 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     setErrorMessage("");
+    setSuccessMessage("");
     setEmailAlreadyExists(false);
 
     const validationError = validateForm();
@@ -203,6 +204,14 @@ export default function RegisterScreen() {
             <Text style={styles.errorText}>{errorMessage}</Text>
           ) : null}
 
+          {emailAlreadyExists && (
+            <TouchableOpacity onPress={() => router.replace("/login")}>
+              <Text style={styles.loginLink}>
+                Влез в съществуващия си профил
+              </Text>
+            </TouchableOpacity>
+          )}
+
           {successMessage ? (
             <Text style={styles.successText}>{successMessage}</Text>
           ) : null}
@@ -217,13 +226,15 @@ export default function RegisterScreen() {
             </Text>
           </TouchableOpacity>
 
-          <View style={styles.loginContainer}>
-            <Text style={styles.loginText}>Вече имаш профил?</Text>
+          {!emailAlreadyExists && (
+            <View style={styles.loginContainer}>
+              <Text style={styles.loginText}>Вече имаш профил?</Text>
 
-            <TouchableOpacity onPress={() => router.replace("/login")}>
-              <Text style={styles.loginLink}>Влез</Text>
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity onPress={() => router.replace("/login")}>
+                <Text style={styles.loginLink}>Влез</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -287,31 +298,10 @@ const createStyles = ({
       marginTop: SPACING.sm,
       ...SHADOWS.button,
     },
-    buttonDisabled: {
-      opacity: 0.6,
-    },
     buttonText: {
       color: COLORS.surface,
       fontSize: moderateScale(16),
       fontWeight: "800",
-    },
-    registerContainer: {
-      flexDirection: "row",
-      justifyContent: "center",
-      alignItems: "center",
-      marginTop: isCompactHeight ? SPACING.lg : SPACING.xl,
-      gap: SPACING.xs,
-      flexWrap: "wrap",
-    },
-    registerText: {
-      color: COLORS.textSecondary,
-      fontSize: moderateScale(14),
-    },
-    registerLink: {
-      color: COLORS.primaryLight,
-      fontSize: moderateScale(14),
-      fontWeight: "800",
-      textDecorationLine: "underline",
     },
     loginContainer: {
       flexDirection: "row",
