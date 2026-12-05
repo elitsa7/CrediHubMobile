@@ -92,17 +92,26 @@ export default function SecurityScreen() {
       return;
     }
 
-    if (trimmedEmail.toLowerCase() === user?.email?.toLowerCase()) {
-      Alert.alert("Грешка", "Това е текущият ти имейл адрес.");
-      return;
-    }
-
     try {
       setIsUpdatingEmail(true);
 
-      const { error } = await supabase.auth.updateUser({
-        email: trimmedEmail,
-      });
+      const {
+        data: { user: currentUser },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+
+      if (trimmedEmail.toLowerCase() === currentUser?.email?.toLowerCase()) {
+        Alert.alert("Информация", "Този имейл вече е текущият ти адрес.");
+        setNewEmail("");
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser(
+        { email: trimmedEmail },
+        { emailRedirectTo: "credihub://callback" },
+      );
 
       if (error) throw error;
 

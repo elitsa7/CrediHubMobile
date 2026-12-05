@@ -4,6 +4,7 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Alert,
   Image,
   Pressable,
   KeyboardAvoidingView,
@@ -78,6 +79,49 @@ export default function LoginScreen() {
     }
   };
 
+  const handleForgotPassword = async () => {
+    setErrorMessage("");
+
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      setErrorMessage("Първо въведете имейла си.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(trimmedEmail)) {
+      setErrorMessage("Въведете валиден имейл адрес.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        trimmedEmail,
+        {
+          redirectTo: "credihub://reset-password",
+        },
+      );
+
+      if (error) throw error;
+
+      Alert.alert(
+        "Проверете пощата си",
+        "Ако съществува акаунт с този имейл адрес, ще получиш инструкции за възстановяване на паролата.",
+      );
+    } catch (error) {
+      console.error("[AUTH] Password recovery failed:", error.message);
+
+      setErrorMessage(
+        "Не успяхме да изпратим линк за възстановяване. Опитайте отново.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <KeyboardAvoidingView
       style={styles.keyboardContainer}
@@ -110,7 +154,7 @@ export default function LoginScreen() {
           <View style={styles.passwordInputContainer}>
             <TextInput
               style={styles.passwordInput}
-              placeholder="Парола:"
+              placeholder="Въведете парола"
               placeholderTextColor="#BDBDBD"
               value={password}
               onChangeText={setPassword}
@@ -130,6 +174,15 @@ export default function LoginScreen() {
                 color="#71809B"
               />
             </Pressable>
+          </View>
+
+          <View style={styles.forgotPasswordContainer}>
+            <TouchableOpacity
+              onPress={handleForgotPassword}
+              disabled={isLoading}
+            >
+              <Text style={styles.forgotPasswordText}>Забравена парола?</Text>
+            </TouchableOpacity>
           </View>
 
           {errorMessage ? (
@@ -206,42 +259,6 @@ const createStyles = ({
       color: COLORS.primary,
       minHeight: 52,
     },
-    button: {
-      backgroundColor: COLORS.primary,
-      minHeight: 54,
-      padding: SPACING.lg,
-      borderRadius: RADIUS.md,
-      alignItems: "center",
-      justifyContent: "center",
-      marginTop: SPACING.sm,
-      ...SHADOWS.button,
-    },
-    buttonDisabled: {
-      opacity: 0.6,
-    },
-    buttonText: {
-      color: COLORS.surface,
-      fontSize: moderateScale(16),
-      fontWeight: "800",
-    },
-    registerContainer: {
-      flexDirection: "row",
-      justifyContent: "center",
-      alignItems: "center",
-      marginTop: isCompactHeight ? SPACING.lg : SPACING.xl,
-      gap: SPACING.xs,
-      flexWrap: "wrap",
-    },
-    registerText: {
-      color: COLORS.textSecondary,
-      fontSize: moderateScale(14),
-    },
-    registerLink: {
-      color: COLORS.primaryLight,
-      fontSize: moderateScale(14),
-      fontWeight: "800",
-      textDecorationLine: "underline",
-    },
     passwordInputContainer: {
       flexDirection: "row",
       alignItems: "center",
@@ -264,6 +281,68 @@ const createStyles = ({
       paddingHorizontal: SPACING.lg,
       paddingVertical: SPACING.md,
     },
+    forgotPasswordContainer: {
+      alignItems: "flex-end",
+      marginBottom: SPACING.md,
+      marginTop: -SPACING.xs,
+      paddingRight: SPACING.xs,
+    },
+    forgotPasswordText: {
+      color: COLORS.primaryLight,
+      fontSize: moderateScale(13),
+      fontWeight: "600",
+      textDecorationLine: "underline",
+    },
+    button: {
+      backgroundColor: COLORS.primary,
+      minHeight: 54,
+      padding: SPACING.lg,
+      borderRadius: RADIUS.md,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: SPACING.sm,
+      ...SHADOWS.button,
+    },
+    buttonDisabled: {
+      opacity: 0.6,
+    },
+    buttonText: {
+      color: COLORS.surface,
+      fontSize: moderateScale(16),
+      fontWeight: "800",
+    },
+    errorText: {
+      textAlign: "center",
+      color: COLORS.danger,
+      fontSize: moderateScale(14),
+      marginBottom: SPACING.md,
+      marginLeft: SPACING.xs,
+    },
+    successText: {
+      color: COLORS.success,
+      fontSize: moderateScale(14),
+      marginBottom: SPACING.md,
+      marginLeft: SPACING.xs,
+      textAlign: "center",
+    },
+    registerContainer: {
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: isCompactHeight ? SPACING.lg : SPACING.xl,
+      gap: SPACING.xs,
+      flexWrap: "wrap",
+    },
+    registerText: {
+      color: COLORS.textSecondary,
+      fontSize: moderateScale(14),
+    },
+    registerLink: {
+      color: COLORS.primaryLight,
+      fontSize: moderateScale(14),
+      fontWeight: "800",
+      textDecorationLine: "underline",
+    },
     loginContainer: {
       flexDirection: "row",
       justifyContent: "center",
@@ -281,18 +360,5 @@ const createStyles = ({
       fontSize: moderateScale(14),
       fontWeight: "800",
       textDecorationLine: "underline",
-    },
-    errorText: {
-      color: COLORS.danger,
-      fontSize: moderateScale(14),
-      marginBottom: SPACING.md,
-      marginLeft: SPACING.xs,
-    },
-    successText: {
-      color: COLORS.success,
-      fontSize: moderateScale(14),
-      marginBottom: SPACING.md,
-      marginLeft: SPACING.xs,
-      textAlign: "center",
     },
   });

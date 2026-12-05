@@ -45,3 +45,7 @@ supabase/.env
 
 # Firebase configuration
 google-services.json
+
+android/app/keystore.properties
+*.jks
+*.keystore
