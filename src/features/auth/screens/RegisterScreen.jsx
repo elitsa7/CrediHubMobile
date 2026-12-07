@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { supabase } from "../../../lib/supabase";
-import * as Linking from "expo-linking";
-
 import {
   View,
   Text,
@@ -13,6 +11,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   Platform,
+  Alert,
 } from "react-native";
 import { useResponsive } from "../../../utils/responsive";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../constants/theme";
@@ -33,7 +32,6 @@ export default function RegisterScreen() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const [emailAlreadyExists, setEmailAlreadyExists] = useState(false);
 
   const router = useRouter();
@@ -84,11 +82,10 @@ export default function RegisterScreen() {
 
     return null;
   };
-  const redirectTo = Linking.createURL("auth/callback");
+  const redirectTo = "credihub://callback";
 
   const handleRegister = async () => {
     setErrorMessage("");
-    setSuccessMessage("");
     setEmailAlreadyExists(false);
 
     const validationError = validateForm();
@@ -137,8 +134,15 @@ export default function RegisterScreen() {
 
       console.info("[AUTH] Registration successful");
 
-      setSuccessMessage(
-        "Успешна регистрация! Изпратихме ти имейл с линк за потвърждение. Отвори го, за да активираш профила си.",
+      Alert.alert(
+        "Проверете пощата си",
+        "Изпратихме имейл. Потвърди го, за да завършиш регистрацията.",
+        [
+          {
+            text: "OK",
+            onPress: () => router.replace("/login"),
+          },
+        ],
       );
     } catch (error) {
       console.error("[AUTH] Unexpected registration error:", error);
@@ -170,6 +174,7 @@ export default function RegisterScreen() {
           <TextInput
             style={styles.input}
             placeholder="Три имена"
+            placeholderTextColor={COLORS.textSecondary}
             value={fullName}
             onChangeText={setFullName}
           />
@@ -177,6 +182,7 @@ export default function RegisterScreen() {
           <TextInput
             style={styles.input}
             placeholder="Телефонен номер"
+            placeholderTextColor={COLORS.textSecondary}
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
@@ -186,6 +192,7 @@ export default function RegisterScreen() {
           <TextInput
             style={styles.input}
             placeholder="Имейл"
+            placeholderTextColor={COLORS.textSecondary}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -194,6 +201,7 @@ export default function RegisterScreen() {
 
           <TextInput
             style={styles.input}
+            placeholderTextColor={COLORS.textSecondary}
             placeholder="Парола"
             value={password}
             onChangeText={setPassword}
@@ -211,10 +219,6 @@ export default function RegisterScreen() {
               </Text>
             </TouchableOpacity>
           )}
-
-          {successMessage ? (
-            <Text style={styles.successText}>{successMessage}</Text>
-          ) : null}
 
           <TouchableOpacity
             style={[styles.button, isLoading && { opacity: 0.6 }]}

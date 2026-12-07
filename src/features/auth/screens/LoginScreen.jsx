@@ -41,13 +41,11 @@ export default function LoginScreen() {
     setErrorMessage("");
 
     if (!email.trim()) {
-      console.warn("[AUTH] Email is empty");
       setErrorMessage("Моля, въведете имейл.");
       return;
     }
 
     if (!password) {
-      console.warn("[AUTH] Password is empty");
       setErrorMessage("Моля, въведете парола.");
       return;
     }
@@ -55,7 +53,7 @@ export default function LoginScreen() {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -65,14 +63,21 @@ export default function LoginScreen() {
         setErrorMessage("Имейлът или паролата са неправилни.");
         return;
       }
+
+      if (!data?.user?.email_confirmed_at) {
+        await supabase.auth.signOut();
+        setErrorMessage("Моля, потвърдете имейла си преди вход.");
+        return;
+      }
+
       await SecureStore.setItemAsync(
         "credihub_last_password_auth",
         String(Date.now()),
       );
+
       console.info("[AUTH] Login successful");
     } catch (error) {
       console.error("[AUTH] Unexpected login error:", error);
-
       setErrorMessage("Възникна проблем с връзката. Опитайте отново.");
     } finally {
       setIsLoading(false);
@@ -143,7 +148,7 @@ export default function LoginScreen() {
           <TextInput
             style={styles.input}
             placeholder="Имейл:"
-            placeholderTextColor="#BDBDBD"
+            placeholderTextColor={COLORS.textSecondary}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -155,7 +160,7 @@ export default function LoginScreen() {
             <TextInput
               style={styles.passwordInput}
               placeholder="Въведете парола"
-              placeholderTextColor="#BDBDBD"
+              placeholderTextColor={COLORS.textSecondary}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}

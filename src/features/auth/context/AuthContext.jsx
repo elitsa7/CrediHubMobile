@@ -67,7 +67,15 @@ export function AuthProvider({ children }) {
 
         const biometricValue = await SecureStore.getItemAsync(BIOMETRIC_KEY);
 
-        const currentSession = data?.session ?? null;
+        let currentSession = data?.session ?? null;
+
+        if (currentSession && !currentSession.user?.email_confirmed_at) {
+          console.warn("[AUTH] Unconfirmed user session rejected");
+
+          await supabase.auth.signOut();
+          currentSession = null;
+        }
+
         const isBiometricEnabled = biometricValue === "true";
 
         const passwordAuthExpired = await isPasswordAuthExpired();
@@ -106,8 +114,17 @@ export function AuthProvider({ children }) {
     } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!isMounted) return;
 
-      console.info("[AUTH] Session state changed:", event);
+      if (newSession && !newSession.user?.email_confirmed_at) {
+        console.warn("[AUTH] Unconfirmed session rejected");
 
+        setSession(null);
+
+        Promise.resolve().then(() => supabase.auth.signOut());
+
+        return;
+      }
+
+      console.info("[AUTH] Session state changed:", event);
       setSession(newSession);
     });
 

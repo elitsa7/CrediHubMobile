@@ -10,8 +10,12 @@ import {
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { supabase } from "../../../lib/supabase";
 import { COLORS, SPACING, RADIUS } from "../../../constants/theme";
+import { useResponsive } from "../../../utils/responsive";
 
 export default function AuthCallbackScreen() {
+  const { moderateScale } = useResponsive();
+  const styles = createStyles({ moderateScale });
+
   const router = useRouter();
   const params = useLocalSearchParams();
   const hasProcessed = useRef(false);
@@ -34,9 +38,17 @@ export default function AuthCallbackScreen() {
           );
         }
 
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        const { data, error } =
+          await supabase.auth.exchangeCodeForSession(code);
 
         if (error) throw error;
+
+        const confirmedUser = data?.user ?? data?.session?.user;
+
+        if (!confirmedUser?.email_confirmed_at) {
+          await supabase.auth.signOut();
+          throw new Error("Имейлът не е потвърден.");
+        }
 
         setStatus("success");
         setMessage("Имейлът ти е потвърден успешно!");
@@ -91,45 +103,46 @@ export default function AuthCallbackScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: SPACING.xxl,
-  },
-  logo: {
-    width: 120,
-    height: 120,
-    marginBottom: SPACING.lg,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: COLORS.primary,
-    textAlign: "center",
-    marginTop: SPACING.xl,
-  },
-  message: {
-    fontSize: 16,
-    color: COLORS.textSecondary,
-    textAlign: "center",
-    marginTop: SPACING.md,
-    lineHeight: 24,
-  },
-  button: {
-    backgroundColor: COLORS.primary,
-    padding: SPACING.lg,
-    borderRadius: RADIUS.md,
-    width: "100%",
-    alignItems: "center",
-    marginTop: SPACING.xxl,
-  },
-  buttonText: {
-    color: COLORS.surface,
-    fontSize: 16,
-    fontWeight: "700",
-  },
-});
+const createStyles = ({ moderateScale }) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: COLORS.background,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: SPACING.xxl,
+    },
+    logo: {
+      width: moderateScale(250),
+      height: moderateScale(110),
+      alignSelf: "center",
+      marginBottom: SPACING.sm,
+    },
+    title: {
+      fontSize: 24,
+      fontWeight: "800",
+      color: COLORS.primary,
+      textAlign: "center",
+      marginTop: SPACING.xl,
+    },
+    message: {
+      fontSize: 16,
+      color: COLORS.textSecondary,
+      textAlign: "center",
+      marginTop: SPACING.md,
+      lineHeight: 24,
+    },
+    button: {
+      backgroundColor: COLORS.primary,
+      padding: SPACING.lg,
+      borderRadius: RADIUS.md,
+      width: "100%",
+      alignItems: "center",
+      marginTop: SPACING.xxl,
+    },
+    buttonText: {
+      color: COLORS.surface,
+      fontSize: 16,
+      fontWeight: "700",
+    },
+  });
